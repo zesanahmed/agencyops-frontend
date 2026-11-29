@@ -1,8 +1,12 @@
-# AgencyOps — UI Redesign Plan (source of truth)
+# AgencyOps — UI Redesign Plan (source of truth) — v2
 
 Scope: **frontend only** (`agencyops-frontend`). Backend is not touched.
 Branch: `feat/ui-redesign`. One commit per phase (`feat:`/`refactor:`/`test:`/`docs:`).
-Design preview (light + dark): https://claude.ai/artifact/PiZgteXXbA6Lv3z4HRUXdB
+Design preview v1 (superseded, kept for history): https://claude.ai/artifact/PiZgteXXbA6Lv3z4HRUXdB
+Design references: `docs/design-reference/` (see §9). Reference images are **layout/polish references only**; their names and numbers are sample data.
+
+v2 changes (after reviewing P0 on localhost + an independent design review): neutral sidebar (no saturated purple), calmer dark mode,
+"color = signal" rule, status badges with icons, labelled charts, display font (Playfair Display). The greeting gradient banner is **kept** on purpose.
 
 ## 0. Goal
 The current UI looks generic. Redesign it so it impresses recruiters: premium motion, modern effects,
@@ -10,52 +14,65 @@ advanced components, data visualization, premium UX, strong typography. Light AN
 
 ## 1. Hard rules
 1. Show only **real AgencyOps features**. No time tracking, Gantt, resource planning, AI assistant, fake customer logos, fake testimonials, fake "10,000 teams".
-2. Reference sites (awork, Productive, Wrike, Flowspace, Droitdash, Lector) are **style inspiration only**. Copy no content.
+2. Reference sites (awork, Productive, Wrike, Flowspace, Droitdash, Lector, Brightline mock) are **style inspiration only**. Copy no content.
 3. Landing/mockup data is sample data and must be clearly sample.
 4. No hard-coded hex colors in components. Semantic tokens only.
 5. Animate only `transform` and `opacity`. Respect `prefers-reduced-motion`. No scroll-jacking.
-6. Keep all existing tests green (644 tests + axe suite). Update `marketing-content` tests only when landing content changes.
-7. No backend changes. If a UI needs data the API does not give, skip that widget (e.g. sprint burndown) and report it.
+6. Keep all existing tests green (662 tests + axe suite). Update `marketing-content` tests only when landing content changes.
+7. No backend changes. If a UI needs data the API does not give, skip that widget (e.g. sprint burndown) and report it. (Backend work, if ever needed, is a separate approved task.)
 8. Server Components stay server; animation lives in small client islands. Heavy mockups are code-split / lazy-loaded.
 9. One phase per task. Do not start the next phase without being asked.
+10. **Color is signal, not decoration.** One accent (primary). Success/warning/danger appear only for status and trends. No rainbow charts.
+11. **Gradient is rare.** Allowed only on: the greeting banner at the top of each role dashboard, the landing hero glow, and the final CTA band. Never on sidebar, KPI cards, tables or buttons.
+12. **Never color alone.** Every status badge = color + icon + text. Every chart has value labels and gridlines; any status that depends on color also gets a pattern or label.
 
-## 2. Palette — "Violet Aurora" (proposed hex; verify contrast in P0)
+## 2. Palette — "Violet Aurora" v2 (contrast pre-checked; `npm run check:tokens` is the gate)
 | Token | Light | Dark |
 |---|---|---|
-| background | #FAF8FF | #0E0D1F |
-| surface / elevated | #FFFFFF / #F4F1FF | #17162B / #1F1E38 |
-| text / muted | #1B1740 / #625F88 | #ECEBFA / #A3A1C6 |
-| border | #E6E2F7 | #2A2947 |
-| primary (indigo-violet) | #5B4BF5 | #8B7DFF |
-| on-primary | #FFFFFF | #0E0D1F |
-| primary-soft | #E9E6FF | #26224F |
-| success (teal) | #0F9F8A (text #0B7F70) | #2DD4BF |
-| warning / danger | #F5A524 / #E5484D (text #C4313C) | #F5B94A / #FB7185 |
-| aurora gradient | #E9E4FF → #FFE3F1 | #2A1B6B → #5B1F6B |
-| sidebar | #241F5C | #130F33 (+ light border) |
+| background | #F7F6FB | #0B0B12 |
+| surface / elevated | #FFFFFF / #F1F0F8 | #13131D / #1B1B28 |
+| text / muted | #16142E / #5E5C7E | #ECECF4 / #A5A5BC |
+| border / border-strong | #E4E2F0 / #CBC8DE | #272736 / #3A3A4F |
+| primary (indigo) | #4F46E5 | #918AFF |
+| primary-hover | #4338CA | #A9A3FF |
+| on-primary | #FFFFFF | #0B0B12 |
+| primary-soft | #EDEBFF | #23214A |
+| sidebar (+1px right border) | #FAF9FD | #0F0F17 |
+| sidebar nav text | #55536F | #A5A5BC |
+| success text / soft | #0A7466 / #E1F5F1 | #34D3B8 / #0F3733 |
+| warning text / soft | #8F5400 / #FFF1D6 | #F5B94A / #3A2D0F |
+| danger text / soft | #C4313C / #FDE8EA | #FB7185 / #3E1A25 |
+| greeting gradient | #E9E4FF → #FFE3F1 | #1F1B45 → #3A2050 |
+| chart bar (inactive) | #8F8BC4 | #5E5AA8 |
 
-Status colors (charts/pills): PLANNING=warning, ACTIVE=primary, ON_HOLD=slate #8A88B0, COMPLETED=success, CANCELLED=danger.
-Never encode meaning by color alone (always a label).
+Status mapping (charts, dots, pills — same everywhere):
+ACTIVE = primary · COMPLETED = ink (#16142E / #E4E4F0) · ON_HOLD = slate (#7B7A99 / #8E8EA8) · PLANNING = hatched slate (diagonal stripes) · CANCELLED = danger (#E5484D / #FB7185).
+Green/amber/red are reserved for money and urgency signals (Paid, trends up, Overdue, due soon).
 
 ### Dark mode rules
-- Layered surfaces (bg → surface → elevated), never pure black, never plain inversion.
-- Light uses shadows; dark uses 1px border + subtle glow.
-- Chart colors are separate tokens per theme.
-- Accents are lighter in dark so text passes WCAG AA (4.5:1; 3:1 for large text).
-- Theme toggle: system preference + manual, no flash on load (FOUC).
-- Axe tests and a contrast script must pass in both themes.
+- Three layers: background → surface → elevated, separated by 1px borders. Near-neutral, only a faint violet tint. Never pure black, never plain inversion.
+- Sidebar is its own layer (theme-following, not a colored block): light = off-white + border, dark = slightly different layer + border.
+- Light uses soft shadows; dark uses 1px border + subtle glow.
+- Chart colors are separate tokens per theme; inactive chart bars use `--chart-bar` (≥ 3:1 on surface).
+- Accents are lighter in dark so text passes WCAG AA (4.5:1; 3:1 for large text and graphics).
+- Theme toggle: system preference + manual, no flash on load (already built in P0).
+- Axe tests and the contrast script must pass in both themes.
 
 ## 3. Typography
-Headings: **Plus Jakarta Sans** (600/700/800, tight tracking). Body: **Geist**. Mono: **Geist Mono** (IDs, invoice numbers).
-Fluid scale with `clamp` (hero ≈ `clamp(2.5rem, 6vw, 5rem)`). Money/numbers use `tabular-nums`.
-Headlines may highlight one word with gradient/underline draw-in.
+- UI/body: **Geist**. Display: **Playfair Display** (serif; h1/h2 page and section headings, dashboard greeting, landing hero, KPI numbers). Mono: **Geist Mono** (IDs, invoice numbers). h3 and smaller headings stay in Geist (dense UI reads better in sans).
+- Playfair's default numerals are old-style: always use lining figures (`lining-nums`; set globally on h1/h2 and in `CountUp`).
+- Playfair has **no tabular figures** (verified in P0.1): money columns, tables and any centered/counting number (progress rings) use Geist + `tabular-nums`, right-aligned. Left-aligned KPI count-ups may stay in Playfair.
+- Keep Playfair at ≥ 24px or weight ≥ 600 (its thin strokes get weak at small sizes, especially in dark mode).
+- Letter-spacing only on large display sizes (hero ≈ -0.02em, display ≈ -0.015em, title ≈ -0.01em); no global heading tracking.
+- Fluid scale with `clamp` (hero ≈ `clamp(2.5rem, 6vw, 5rem)`). Headlines may highlight one word with gradient/underline draw-in.
 
 ## 4. Motion system
 Durations 150 / 250 / 500 ms, one shared easing curve, 60 ms stagger. Scroll-reveal runs once.
-Primitives: `Reveal`, `Stagger`, `CountUp`, `Marquee`, `SpotlightCard`, `ScrollProgress`, `PageTransition`.
-Dependencies to install: `motion`, `cmdk`, `@dnd-kit/core`, `@dnd-kit/sortable`. Nothing else unless justified.
+Primitives (built in P0): `Reveal`, `Stagger`, `CountUp`, `Marquee`, `SpotlightCard`, `ScrollProgress`, `PageTransition`.
+Dependencies installed: `motion`, `cmdk`, `@dnd-kit/core`, `@dnd-kit/sortable`, heading font package. Nothing else unless justified.
 
 ## 5. Landing page (12 sections)
+Product mockups reuse the new dashboard look (neutral sidebar, gradient greeting, labelled charts, icon badges). Hero may use the gradient glow.
 1. Hero — word-reveal headline, floating pill navbar (Product mega-menu), live product mockup (tilt/parallax), floating chips
 2. Tech marquee — Next.js, Prisma, Stripe, BullMQ… (no fake customer logos)
 3. Problem → Solution — eyebrow badge; scattered cards snap into one structure on scroll
@@ -70,24 +87,40 @@ Dependencies to install: `motion`, `cmdk`, `@dnd-kit/core`, `@dnd-kit/sortable`.
 12. Pricing (Free/Pro) + FAQ accordion + dark CTA band + footer
 
 ## 6. App (after login)
-- **Shell:** dark indigo collapsible sidebar, top bar (search, bell, theme toggle, org switcher), ⌘K command palette, breadcrumbs, page transitions.
-- **Owner/Manager dashboard:** "Good morning, {name}" aurora greeting card, KPI cards (count-up + sparkline + trend chip), project status donut (real 5 statuses), weekly activity bar, upcoming due list, activity timeline, billing chart, team workload.
-- **Projects/Tasks:** drag-drop kanban, task detail sheet, status pills, hover cards.
-- **Team Member "My Work":** today's focus, due soon, own board.
-- **Client portal:** progress ring, milestone timeline, invoice status; slightly softer theme.
+### Shell
+- **Sidebar (neutral, theme-following):** org switcher at the top (org name + plan label), grouped nav (Workspace / Account) with Lucide icons, active item = primary-soft background + left accent bar, overdue-count badge on Tasks, user card at the bottom (name + role). Collapsible.
+- **Top bar:** ⌘K search, bell, theme toggle; breadcrumbs; page transitions.
+### Owner/Manager dashboard
+- **Greeting banner (gradient kept):** "Good morning, {name}" in Playfair Display + an action line with underlined links, e.g. "3 overdue tasks and 1 overdue invoice need you today" (when nothing is overdue: "You're all caught up"). "New project" button on the banner.
+- **KPI cards (neutral):** big display number (Playfair, lining figures; count-up allowed when left-aligned), icon chip (↗ trend, ⚠ new today, ◷ outstanding), sparkline on the money card.
+- **Project status donut:** center total; legend with direct count + percent; PLANNING hatched. Real 5 statuses.
+- **Weekly activity bars:** value label on every bar, gridlines (0/15/30), inactive bars use `--chart-bar`, busiest day highlighted in primary and bold in the axis.
+- **Recent activity:** icon tiles + "who did what", project and relative time.
+- **Recent invoices table:** invoice no. (mono), client with initials avatar, due, amount (right-aligned, tabular, tight to the status column), status badge with icon (✓ Paid, ◷ Sent, ⚠ Overdue). "View all" link.
+- Also from v1: upcoming due list, billing chart, team workload (only if the API data exists).
+### Other roles
+- **Projects/Tasks:** drag-drop kanban, task detail sheet, status pills (icon + text), hover cards.
+- **Team Member "My Work":** gradient greeting banner, today's focus, due soon, own board.
+- **Client portal:** gradient banner (softer), progress ring, milestone timeline, invoice status.
 - **Premium UX:** skeleton → fade-in, optimistic updates, keyboard shortcuts, onboarding checklist, illustrated empty states.
 
 ## 7. Phases
 | Phase | Scope | Done when |
 |---|---|---|
-| P0 Foundation | tokens (light/dark), fonts, deps, theme toggle, motion primitives, new UI primitives (tooltip, popover, select, sheet, accordion, command), contrast script | build/tests green, both themes render, no hard-coded hex |
+| P0 Foundation ✅ | tokens, fonts, deps, theme toggle, motion primitives, UI primitives, contrast script | (done; patch applied) |
+| P0.1 Design revision ✅ | tokens v2 (neutral dark, neutral sidebar tokens, `--chart-bar`, status mapping, softer dark gradient), swap heading font to Playfair Display (serif, lining figures), remove global h1–h3 tracking, extend `check-design-tokens` pairs, update tests | `check:tokens`, typecheck, lint, all tests, build green; user checks both themes on localhost (done in code; visual check pending) |
 | P1 Landing | 12 sections, navbar, footer; update marketing tests | all sections animate, reduced-motion OK, axe OK in both themes |
-| P2 App shell | sidebar, top bar, ⌘K, breadcrumbs, page transition | all existing routes still work |
-| P3 Owner/Manager dashboard | KPIs, charts, timeline, upcoming | uses real API data |
+| P2 App shell | neutral sidebar (org switcher, icons, badges), top bar, ⌘K, breadcrumbs, page transition | all existing routes still work |
+| P3 Owner/Manager dashboard | gradient banner + action line, KPIs, labelled charts, timeline, invoices table | uses real API data |
 | P4 Projects/Tasks | kanban (dnd-kit), task sheet, pills | drag-drop persists via existing API |
 | P5 Team Member + Client Portal | My Work, portal views | role/permission behavior unchanged |
-| P6 Polish | Lighthouse (landing desktop ≥ 90, mobile ≥ 80), axe both themes, README screenshots/GIF | 644+ tests green |
+| P6 Polish | Lighthouse (landing desktop ≥ 90, mobile ≥ 80), axe both themes, README screenshots/GIF | 662+ tests green |
 
 ## 8. Per-phase report (from Project Instructions §22)
 Implemented / Files Changed / Dependencies / Verification (only what was actually run) / Notes.
 After each phase, update `docs/UI_REDESIGN_PROGRESS.md`.
+
+## 9. Design references (add to repo AND to Project knowledge)
+Store in `docs/design-reference/`: `brightline-light.png`, `brightline-dark.png` (primary layout reference for the app dashboard),
+`agencyops-violet-light.png`, `agencyops-violet-dark.png` (v1, superseded), `p0-localhost-dark-landing.png` (old landing layout recolored by P0).
+New chats cannot see images unless they are in the repo or Project knowledge.

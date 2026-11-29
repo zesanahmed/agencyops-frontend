@@ -12,6 +12,7 @@ import { VerifyEmailBanner } from "@/features/auth/verify-email-banner";
 import { OrgProvider } from "@/features/organizations/org-context";
 import { SidebarNav } from "./sidebar";
 import { UserMenu } from "./user-menu";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export function OrgShell({ organizationId, children }: { organizationId: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -27,7 +28,7 @@ export function OrgShell({ organizationId, children }: { organizationId: string;
               <Logo href="/organizations" />
             </div>
             <div className="hidden min-w-0 flex-1 lg:block"><Breadcrumbs organizationId={organizationId} /></div>
-            <div className="ml-auto flex items-center gap-1"><NotificationBell organizationId={organizationId} /><UserMenu /></div>
+            <div className="ml-auto flex items-center gap-1"><ThemeToggle /><NotificationBell organizationId={organizationId} /><UserMenu /></div>
           </header>
           <VerifyEmailBanner />
           <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6"><OrgGuard organizationId={organizationId}>{children}</OrgGuard></main>
