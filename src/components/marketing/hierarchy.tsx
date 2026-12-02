@@ -1,6 +1,6 @@
 import { Building2, CalendarRange, FolderKanban, ListChecks, UsersRound } from "lucide-react";
 
-const LEVELS = [
+export const LEVELS = [
   { icon: Building2, name: "Organization", note: "One workspace per agency, with its own roles." },
   { icon: UsersRound, name: "Teams", note: "Operational units assigned to projects." },
   { icon: FolderKanban, name: "Projects", note: "Each engagement, with status and people." },

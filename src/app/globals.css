@@ -57,6 +57,11 @@
   --sidebar-active-foreground: #4f46e5;
   --sidebar-border: #e4e2f0;
 
+  /* Dark call-to-action band (stays dark in both themes). */
+  --band: #16142e;
+  --band-foreground: #f7f6fb;
+  --band-muted: #b9b8d6;
+
   --radius: 0.5rem;
   --shadow-card: 0 1px 2px rgb(22 20 46 / 0.05);
   --shadow-pop: 0 1px 2px rgb(22 20 46 / 0.06), 0 8px 24px -8px rgb(22 20 46 / 0.16);
@@ -108,6 +113,10 @@
   --sidebar-active-foreground: #918aff;
   --sidebar-border: #272736;
 
+  --band: #1b1b28;
+  --band-foreground: #ececf4;
+  --band-muted: #a5a5bc;
+
   --shadow-card: 0 0 0 1px var(--border);
   --shadow-pop: 0 0 0 1px var(--border-strong), 0 12px 32px -12px rgb(145 138 255 / 0.22);
 }
@@ -149,6 +158,9 @@
   --color-chart-5: var(--chart-5);
   --color-aurora-from: var(--aurora-from);
   --color-aurora-to: var(--aurora-to);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-band-muted: var(--band-muted);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted: var(--sidebar-muted);
@@ -178,6 +190,10 @@
 
   /* Motion system: durations 150 / 250 / 500 ms, one shared easing curve. */
   --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-word-in: word-in 500ms var(--ease-brand) both;
+  --animate-draw: draw 700ms var(--ease-brand) 700ms both;
+  --animate-float: float 5s ease-in-out infinite alternate;
+  --animate-page-in: page-in 250ms var(--ease-brand) both;
   --animate-fade-in: fade-in 250ms var(--ease-brand) both;
   --animate-fade-out: fade-out 150ms var(--ease-brand) both;
   --animate-pop-in: pop-in 150ms var(--ease-brand) both;
@@ -206,6 +222,15 @@
 @keyframes sheet-in-bottom { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes sheet-out-bottom { from { transform: translateY(0); } to { transform: translateY(100%); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(var(--reveal-y, 28px)); } to { opacity: 1; transform: none; } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pop-view { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: none; } }
+@keyframes draw-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: var(--dash-to, 0); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes word-in { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
 
 @layer base {
   * {
@@ -224,6 +249,15 @@
   /* Serif display for page/section headings only; h3 and smaller stay in the UI font.
      Playfair's default numerals are old-style, so force lining figures. */
   h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  h1,
   h2 {
     font-family: var(--font-display);
     font-variant-numeric: lining-nums;
@@ -231,6 +265,38 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+/*
+  Scroll-in reveals use CSS scroll-driven animations (`animation-timeline: view()`): no JavaScript, nothing is
+  hidden in the server HTML, and browsers without support (or users who prefer reduced motion) simply see the
+  final state. Only transform and opacity (plus the SVG stroke draw) are animated.
+*/
+.reveal-stagger > :nth-child(1) { --i: 0; } .reveal-stagger > :nth-child(2) { --i: 1; } .reveal-stagger > :nth-child(3) { --i: 2; }
+.reveal-stagger > :nth-child(4) { --i: 3; } .reveal-stagger > :nth-child(5) { --i: 4; } .reveal-stagger > :nth-child(6) { --i: 5; }
+.reveal-stagger > :nth-child(7) { --i: 6; } .reveal-stagger > :nth-child(8) { --i: 7; } .reveal-stagger > :nth-child(9) { --i: 8; }
+@supports (animation-timeline: view-disabled-for-test) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal,
+    .reveal-stagger > * {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+    .reveal-stagger > * {
+      animation-range: entry calc(var(--i, 0) * 4%) entry calc(38% + var(--i, 0) * 4%);
+    }
+    .rise > * {
+      --reveal-y: 96px;
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 7%) entry calc(52% + var(--i, 0) * 7%);
+    }
+    .grow-y { transform-origin: bottom; animation: grow-y linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 4%) entry calc(55% + var(--i, 0) * 4%); }
+    .grow-x { transform-origin: left; animation: grow-x linear both; animation-timeline: view(); animation-range: entry 30% cover 50%; }
+    .pop-view { animation: pop-view linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .draw-view { animation: draw-stroke linear both; animation-timeline: view(); animation-range: entry 10% entry 75%; }
   }
 }
 

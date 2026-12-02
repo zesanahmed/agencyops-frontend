@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { stubMatchMedia, stubObservers } from "./dom-stubs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { a11yViolations } from "./axe";
 
@@ -41,8 +42,19 @@ const cases: [string, React.ReactElement][] = [
 ];
 
 describe("accessibility smoke test (axe-core, WCAG 2 A/AA)", () => {
-  it.each(cases)("%s has no detectable violations", async (_name, ui) => {
+  beforeEach(() => {
+    stubMatchMedia();
+    stubObservers();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(cases)("%s has no detectable violations", async (name, ui) => {
     const { container } = render(<QueryClientProvider client={qc()}>{ui}</QueryClientProvider>);
+    // The home page lazy-loads its lower sections: wait for the last one so axe sees the whole page.
+    if (name === "home page") {
+      await screen.findByRole("heading", { name: /Clients see progress, not your internals/ }, { timeout: 4000 });
+      await screen.findByRole("heading", { name: /See it work, one view at a time/ }, { timeout: 4000 });
+    }
     expect(await a11yViolations(container)).toEqual([]);
   });
 

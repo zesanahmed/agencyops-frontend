@@ -3,11 +3,11 @@
 Read `docs/UI_REDESIGN_PLAN.md` (v2) first. This file tracks status only. Update it at the end of every phase.
 
 ## Status
-Current phase: **P0 + P0.1 done (commits pending) — next: P1 Landing page**
+Current phase: **P0 + P0.1 + P1 done (commits pending) — next: P2 App shell**
 
 - [x] P0 Foundation
 - [x] P0.1 Design revision (tokens v2, display font swap, tracking fix)
-- [ ] P1 Landing page
+- [x] P1 Landing page
 - [ ] P2 App shell
 - [ ] P3 Owner/Manager dashboard
 - [ ] P4 Projects/Tasks
@@ -36,6 +36,13 @@ Current phase: **P0 + P0.1 done (commits pending) — next: P1 Landing page**
 - What was verified: `npm run check:tokens` (82/82 contrast checks, light + dark; no hard-coded hex), `npm run typecheck`, `npm run lint`, `npx vitest run` (75 files / 662 tests), `next build` OK, Playfair font file emitted and no Jakarta/Bricolage file left. Font file inspected: has `lnum` (lining figures) but no `tnum` (tabular figures).
 - Known issues: Playfair's numerals/serif feel and thin strokes in dark mode must be checked by eye (please look at h1/h2 and numbers on localhost); not checked in a real browser (please check both themes on localhost); the existing sidebar/org shell does not use the new sidebar tokens yet (P2); the two existing dashboard charts still use `--success`/`--warning` fills (P3 redoes them); `--chart-bar` light is #8782be (preview used #8f8bc4, which was 2.93:1 on the page background).
 - Next phase: P1 Landing page
+
+### P1
+- Last commit: (fill after you commit — suggested: `feat(ui): redesign landing page with 12 animated sections, pill navbar and richer footer`)
+- What was implemented: 12 sections on `/` (hero with word-reveal headline, tilt/parallax mockup and floating chips; tech marquee; problem to solution scroll-linked scatter; bento grid with spotlight hover; self-moving task board; role tabs; client portal with progress ring and milestones; billing card that turns Paid; analytics charts; security and tenant isolation diagram; sticky how-it-works timeline with growing line; pricing, FAQ accordion, dark CTA band). Floating pill navbar with a Product mega-menu (Radix NavigationMenu), 4-column footer, `ScrollProgress` mounted on marketing pages. Shared copy moved to `src/lib/marketing-content.ts` (pricing page uses it too). New tokens `--band*` for the CTA band. Below-the-fold interactive sections are lazy-loaded (`next/dynamic`).
+- What was verified: `npm run check:tokens` (86/86), `npm run typecheck`, `npm run lint`, `npx vitest run` (75 files / 667 tests, was 662), `next build` OK (`/` is static), built HTML of `/` contains all 12 sections and 1 h1. Tests added: sections, single h1, no fake social proof or unbuilt features, sample-data labels, FAQ accordion, Product menu, axe on the home page.
+- Known issues: not checked in a real browser (animations, tilt, scroll-linked effects, both themes, mobile) and Lighthouse not run (P6); jsdom axe cannot check colour contrast (tokens are checked by `check:tokens`); illustrations use sample data and are labelled; invoice statuses in mockups use the real ones (Draft/Open/Paid); progress ring and sparkline use SVG stroke draw-in (documented exception in Plan rule 5); "Not yet" plan-limit enforcement is stated honestly in the FAQ; the old `Hierarchy` component is still used by the problem/solution section.
+- Next phase: P2 App shell (neutral sidebar with org switcher, top bar, ⌘K, breadcrumbs, page transition)
 
 ## Starter prompt for a new chat
 ```

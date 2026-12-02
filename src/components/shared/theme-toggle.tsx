@@ -18,8 +18,8 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Change theme"
-        className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+        aria-label={`Change theme (currently ${theme})`}
+        className="inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
       >
         <Current className="size-4" aria-hidden />
       </DropdownMenuTrigger>

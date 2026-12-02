@@ -17,7 +17,7 @@ advanced components, data visualization, premium UX, strong typography. Light AN
 2. Reference sites (awork, Productive, Wrike, Flowspace, Droitdash, Lector, Brightline mock) are **style inspiration only**. Copy no content.
 3. Landing/mockup data is sample data and must be clearly sample.
 4. No hard-coded hex colors in components. Semantic tokens only.
-5. Animate only `transform` and `opacity`. Respect `prefers-reduced-motion`. No scroll-jacking.
+5. Animate only `transform` and `opacity`. Respect `prefers-reduced-motion`. No scroll-jacking. Exception (P1): SVG stroke draw-in on charts (progress ring, sparkline) is allowed: paint-only, tiny areas. Never animate layout properties (width, height, margin, top, left).
 6. Keep all existing tests green (662 tests + axe suite). Update `marketing-content` tests only when landing content changes.
 7. No backend changes. If a UI needs data the API does not give, skip that widget (e.g. sprint burndown) and report it. (Backend work, if ever needed, is a separate approved task.)
 8. Server Components stay server; animation lives in small client islands. Heavy mockups are code-split / lazy-loaded.
@@ -96,7 +96,7 @@ Product mockups reuse the new dashboard look (neutral sidebar, gradient greeting
 - **Project status donut:** center total; legend with direct count + percent; PLANNING hatched. Real 5 statuses.
 - **Weekly activity bars:** value label on every bar, gridlines (0/15/30), inactive bars use `--chart-bar`, busiest day highlighted in primary and bold in the axis.
 - **Recent activity:** icon tiles + "who did what", project and relative time.
-- **Recent invoices table:** invoice no. (mono), client with initials avatar, due, amount (right-aligned, tabular, tight to the status column), status badge with icon (✓ Paid, ◷ Sent, ⚠ Overdue). "View all" link.
+- **Recent invoices table:** invoice no. (mono), client with initials avatar, due, amount (right-aligned, tabular, tight to the status column), status badge with icon using the real invoice statuses (DRAFT, OPEN, PAID, VOID): ✓ Paid, ◷ Open, and ⚠ Overdue = an OPEN invoice past its due date (derived in the UI). "View all" link.
 - Also from v1: upcoming due list, billing chart, team workload (only if the API data exists).
 ### Other roles
 - **Projects/Tasks:** drag-drop kanban, task detail sheet, status pills (icon + text), hover cards.
@@ -109,7 +109,7 @@ Product mockups reuse the new dashboard look (neutral sidebar, gradient greeting
 |---|---|---|
 | P0 Foundation ✅ | tokens, fonts, deps, theme toggle, motion primitives, UI primitives, contrast script | (done; patch applied) |
 | P0.1 Design revision ✅ | tokens v2 (neutral dark, neutral sidebar tokens, `--chart-bar`, status mapping, softer dark gradient), swap heading font to Playfair Display (serif, lining figures), remove global h1–h3 tracking, extend `check-design-tokens` pairs, update tests | `check:tokens`, typecheck, lint, all tests, build green; user checks both themes on localhost (done in code; visual check pending) |
-| P1 Landing | 12 sections, navbar, footer; update marketing tests | all sections animate, reduced-motion OK, axe OK in both themes |
+| P1 Landing ✅ | 12 sections, navbar, footer; update marketing tests | all sections animate, reduced-motion OK, axe OK in both themes (done in code; visual check pending) |
 | P2 App shell | neutral sidebar (org switcher, icons, badges), top bar, ⌘K, breadcrumbs, page transition | all existing routes still work |
 | P3 Owner/Manager dashboard | gradient banner + action line, KPIs, labelled charts, timeline, invoices table | uses real API data |
 | P4 Projects/Tasks | kanban (dnd-kit), task sheet, pills | drag-drop persists via existing API |

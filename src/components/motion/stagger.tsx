@@ -1,32 +1,12 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { DURATION, EASE, STAGGER } from "./tokens";
+import { cn } from "@/lib/utils";
 
-/** Parent that reveals its `StaggerItem` children one after another (60 ms apart) once in view. */
-export function Stagger({ children, className, delay = 0, gap = STAGGER }: { children: ReactNode; className?: string; delay?: number; gap?: number }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
-    <motion.div
-      className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-80px" }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: gap, delayChildren: delay } } }}
-    >
-      {children}
-    </motion.div>
-  );
+/** Parent whose direct children reveal one after another as they scroll into view (CSS only, see `.reveal-stagger`). */
+export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("reveal-stagger", className)}>{children}</div>;
 }
 
-export function StaggerItem({ children, className, y = 16 }: { children: ReactNode; className?: string; y?: number }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
-    <motion.div className={className} variants={{ hidden: { opacity: 0, y }, show: { opacity: 1, y: 0, transition: { duration: DURATION.slow, ease: EASE } } }}>
-      {children}
-    </motion.div>
-  );
+/** Wrapper for one child of `Stagger`. */
+export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }

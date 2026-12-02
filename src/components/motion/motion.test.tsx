@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { stubMatchMedia, stubObservers } from "@/test/dom-stubs";
 import { CountUp, Marquee, PageTransition, Reveal, SpotlightCard, Stagger, StaggerItem } from ".";
 
@@ -22,9 +23,9 @@ describe("with motion allowed", () => {
     for (const t of ["reveal child", "stagger child", "page child"]) expect(screen.getByText(t)).toBeInTheDocument();
   });
 
-  it("CountUp starts at 0 until it scrolls into view", () => {
+  it("CountUp renders the real number in the first paint", () => {
     render(<CountUp value={1234} />);
-    expect(screen.getByText("0")).toHaveClass("tabular-nums");
+    expect(screen.getByText("1,234")).toHaveClass("tabular-nums");
   });
 });
 
@@ -41,5 +42,20 @@ describe("static primitives", () => {
     card.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: 20, clientY: 10 }));
     expect(screen.getByText("card body")).toBeInTheDocument();
     expect(card.style.getPropertyValue("--mx")).toMatch(/px$/);
+  });
+});
+
+describe("nothing is hidden in the server HTML", () => {
+  it("Reveal, Stagger, PageTransition and CountUp render visible content without inline opacity", () => {
+    const html = renderToStaticMarkup(
+      <>
+        <Reveal>reveal child</Reveal>
+        <Stagger><StaggerItem>stagger child</StaggerItem></Stagger>
+        <PageTransition>page child</PageTransition>
+        <CountUp value={1234} />
+      </>,
+    );
+    expect(html).not.toMatch(/opacity\s*:\s*0/);
+    for (const t of ["reveal child", "stagger child", "page child", "1,234"]) expect(html).toContain(t);
   });
 });

@@ -1,27 +1,20 @@
-import Link from "next/link";
 import { Logo } from "@/components/shared/logo";
 import { HeaderActions } from "./header-actions";
+import { MainNav } from "./main-nav";
+import { MobileNav } from "./mobile-nav";
 
-const NAV = [
-  { href: "/services", label: "Product" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
-
+/** Floating pill navbar: equal 12px padding on both ends, solid enough that content underneath is not legible. */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-3 z-40 px-3 sm:px-4">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border border-border bg-surface/90 px-3 shadow-(--shadow-card) backdrop-blur-xl">
         <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-          {NAV.map((n) => <Link key={n.href} href={n.href} className="hover:text-foreground">{n.label}</Link>)}
-        </nav>
-        <div className="flex items-center gap-2"><HeaderActions /></div>
+        <MainNav />
+        <div className="flex items-center gap-1.5">
+          <HeaderActions />
+          <MobileNav />
+        </div>
       </div>
-      <nav aria-label="Main (mobile)" className="flex gap-5 overflow-x-auto border-t border-border px-4 py-2 text-sm text-muted-foreground md:hidden">
-        {NAV.map((n) => <Link key={n.href} href={n.href} className="whitespace-nowrap hover:text-foreground">{n.label}</Link>)}
-      </nav>
     </header>
   );
 }
