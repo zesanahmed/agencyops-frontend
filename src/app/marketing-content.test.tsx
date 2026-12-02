@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { stubMatchMedia, stubObservers } from "@/test/dom-stubs";
 import { a11yViolations } from "@/test/axe";
@@ -74,6 +74,29 @@ describe("marketing copy matches the shipped product", () => {
     expect(screen.getByRole("group", { name: "2 of 3: Roles" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Show Track" }));
     expect(screen.getByRole("group", { name: "3 of 3: Track" })).toBeInTheDocument();
+  });
+
+  it("switching the Roles tabs keeps every panel mounted so the card never changes size, and only the chosen one is exposed", async () => {
+    const user = userEvent.setup();
+    render(<HomePage />);
+    await homeReady();
+    await user.click(screen.getByRole("button", { name: "Show Roles" }));
+    const group = screen.getByRole("group", { name: "Role" });
+    await user.click(within(group).getByRole("button", { name: "Team member" }));
+    expect(within(group).getByRole("button", { name: "Team member" })).toHaveAttribute("aria-pressed", "true");
+    const panels = [...group.parentElement!.querySelectorAll(":scope > .grid > div")];
+    expect(panels).toHaveLength(3);
+    expect(panels.map((p) => p.hasAttribute("inert"))).toEqual([true, true, false]);
+  });
+
+  it("the stack is a decorative ticker with the same facts available to screen readers", async () => {
+    const { container } = render(<HomePage />);
+    await homeReady();
+    const ticker = container.querySelector("#stack .marquee");
+    expect(ticker).toBeInTheDocument();
+    expect(ticker!.querySelector(".marquee-dup")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("heading", { name: "Frontend" })).toBeInTheDocument();
+    expect(screen.getByText(/Next\.js: App Router/)).toBeInTheDocument();
   });
 
   it("the home page names the stack and counts real engineering facts, and sends the FAQ to /pricing", async () => {

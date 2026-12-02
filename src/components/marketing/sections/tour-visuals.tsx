@@ -57,8 +57,6 @@ export function DeliverVisual({ active }: { active: boolean }) {
 
 export function RolesVisual() {
   const [role, setRole] = useState<(typeof ROLES)[number]["id"]>("owner");
-  const Mock = MOCK[role];
-  const current = ROLES.find((r) => r.id === role)!;
   return (
     <div>
       <div role="group" aria-label="Role" className="inline-flex rounded-full border border-border bg-surface-muted p-0.5">
@@ -66,20 +64,31 @@ export function RolesVisual() {
           <button key={r.id} type="button" aria-pressed={role === r.id} onClick={() => setRole(r.id)} className={cn("min-h-9 rounded-full px-3.5 text-xs font-semibold transition-colors", role === r.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{r.label}</button>
         ))}
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">{current.lead}</p>
-      <div className="mt-4"><Mock /></div>
+      {/* All three panels share one grid cell, so the area is as tall as the tallest and never jumps when the role changes. */}
+      <div className="grid">
+        {ROLES.map((r) => {
+          const Mock = MOCK[r.id];
+          const on = role === r.id;
+          return (
+            <div key={r.id} aria-hidden={!on} inert={!on} className={cn("col-start-1 row-start-1 transition-opacity duration-250", on ? "opacity-100" : "invisible opacity-0")}>
+              <p className="mt-3 text-sm text-muted-foreground">{r.lead}</p>
+              <div className="mt-4"><Mock /></div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
 export function TrackVisual() {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
-      <div className="rounded-2xl border border-border bg-surface-muted p-4">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="min-w-0 rounded-2xl border border-border bg-surface-muted p-4">
         <p className="mb-3 text-xs font-semibold">Project status</p>
-        <div className="flex items-center gap-4"><StatusDonut idPrefix="tour" size={104} /><StatusLegend className="flex-1 text-xs" /></div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3"><StatusDonut idPrefix="tour" size={104} /><StatusLegend className="min-w-[9.5rem] flex-1 text-xs" /></div>
       </div>
-      <div className="rounded-2xl border border-border bg-surface-muted p-4"><p className="mb-3 text-xs font-semibold">Weekly activity</p><WeekBars height={118} /></div>
+      <div className="min-w-0 rounded-2xl border border-border bg-surface-muted p-4"><p className="mb-3 text-xs font-semibold">Weekly activity</p><WeekBars height={118} /></div>
       <div className="rounded-2xl border border-border bg-surface-muted p-4 md:col-span-2">
         <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold">Paid this month</p><p className="mt-1 text-2xl font-semibold tabular-nums">$18,400</p><p className="text-xs text-muted-foreground">$2,150 outstanding</p></div><Sparkline className="h-14 w-48" /></div>
       </div>

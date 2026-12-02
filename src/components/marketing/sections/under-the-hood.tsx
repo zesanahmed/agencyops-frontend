@@ -1,8 +1,7 @@
 import { Database, KeyRound, Layers, Lock, ShieldCheck, UsersRound, Webhook } from "lucide-react";
 import { siCloudinary, siExpress, siNextdotjs, siPostgresql, siPrisma, siReact, siReactquery, siRedis, siStripe, siTailwindcss, siTypescript, siZod, type SimpleIcon } from "simple-icons";
-import { CountUp, Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { CountUp, Marquee, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { FACTS } from "@/lib/marketing-content";
-import { GlowCard } from "../glow-card";
 import { Section, SectionHeader } from "../primitives";
 
 const POINTS = [
@@ -38,6 +37,7 @@ function Org({ name, items }: { name: string; items: string[] }) {
 
 export function UnderTheHood() {
   return (
+    <>
     <Section id="under-the-hood" labelledBy="hood-h">
       <SectionHeader id="hood-h" eyebrow="Under the hood" title="Each organization's data stays its own." lead="Multi-tenancy is a structural rule, not a setting: every record belongs to one organization, and the server checks that before it answers." />
       <div className="mt-12 grid items-stretch gap-8 lg:grid-cols-2">
@@ -62,37 +62,41 @@ export function UnderTheHood() {
           ))}
         </Stagger>
       </div>
+    </Section>
 
-      <h3 className="mt-20 font-display text-2xl font-semibold">The stack</h3>
-      <Stagger className="mt-6 grid gap-4 lg:grid-cols-3">
+    <section id="stack" aria-labelledby="stack-h" className="scroll-mt-24 overflow-x-clip border-t border-border py-14 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6"><SectionHeader id="stack-h" center title="The stack" /></div>
+      {/* The ticker is decorative (aria-hidden); the same facts are in the list below for screen readers. */}
+      <Reveal className="mt-12">
+        <Marquee duration={45} gapClassName="gap-14 pr-14 sm:gap-20 sm:pr-20" className="py-2">
+          {STACK.flatMap((g) => g.items).map((t) => (
+            <span key={t.name} className="flex items-center gap-3 whitespace-nowrap text-muted-foreground sm:gap-4">
+              {t.icon ? <svg viewBox="0 0 24 24" aria-hidden className="size-[clamp(1.75rem,2.6vw,2.5rem)] shrink-0 fill-current"><path d={t.icon.path} /></svg> : <Layers aria-hidden className="size-[clamp(1.75rem,2.6vw,2.5rem)] shrink-0" />}
+              <span className="text-[clamp(1.5rem,2.3vw,2rem)] font-semibold tracking-tight">{t.name}</span>
+            </span>
+          ))}
+        </Marquee>
+      </Reveal>
+      <div className="sr-only">
         {STACK.map((g) => (
-          <StaggerItem key={g.group}>
-            <GlowCard className="h-full">
-              <p className="text-sm font-semibold text-muted-foreground">{g.group}</p>
-              <ul className="mt-4 space-y-3.5">
-                {g.items.map((t) => (
-                  <li key={t.name} className="flex items-center gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-surface-muted">
-                      {t.icon ? <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-current"><path d={t.icon.path} /></svg> : <Layers className="size-5" aria-hidden />}
-                    </span>
-                    <span className="leading-tight"><span className="block text-sm font-semibold">{t.name}</span><span className="block text-xs text-muted-foreground">{t.role}</span></span>
-                  </li>
-                ))}
-              </ul>
-            </GlowCard>
-          </StaggerItem>
-        ))}
-      </Stagger>
-
-      <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
-        {FACTS.map((f) => (
-          <div key={f.label} className="bg-surface p-5 text-center">
-            <dd className="font-display text-4xl font-semibold"><CountUp value={f.value} /></dd>
-            <dt className="mt-1 text-sm text-muted-foreground">{f.label}</dt>
+          <div key={g.group}>
+            <h3>{g.group}</h3>
+            <ul>{g.items.map((t) => <li key={t.name}>{t.name}: {t.role}</li>)}</ul>
           </div>
         ))}
-      </dl>
-      <p className="mt-3 text-center text-xs text-muted-foreground">Counted from the source repositories, November 2026.</p>
-    </Section>
+      </div>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <dl className="reveal mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
+          {FACTS.map((f) => (
+            <div key={f.label} className="bg-surface p-5 text-center">
+              <dd className="font-display text-4xl font-semibold"><CountUp value={f.value} /></dd>
+              <dt className="mt-1 text-sm text-muted-foreground">{f.label}</dt>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-center text-xs text-muted-foreground">Counted from the source repositories, November 2026.</p>
+      </div>
+    </section>
+    </>
   );
 }

@@ -13,7 +13,7 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 
 export function SectionHeader({ id, eyebrow, title, lead, center }: { id: string; eyebrow?: string; title: ReactNode; lead?: ReactNode; center?: boolean }) {
   return (
-    <div className={cn("max-w-2xl space-y-4", center && "mx-auto text-center")}>
+    <div className={cn("reveal max-w-2xl space-y-4", center && "mx-auto text-center")}>
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <h2 id={id} className="font-display text-[clamp(1.875rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.015em]">{title}</h2>
       {lead ? <p className="max-w-[62ch] text-lg text-muted-foreground">{lead}</p> : null}

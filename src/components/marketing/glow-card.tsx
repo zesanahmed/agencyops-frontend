@@ -17,5 +17,5 @@ export function GlowCard({ children, className, featured }: { children: ReactNod
 /** Soft aurora glow placed behind a showcase visual. Decorative. */
 export function GlowBlob({ className }: { className?: string }) {
   // A radial gradient fades out by itself: no CSS blur filter, which is costly to paint on low-end phones.
-  return <div aria-hidden className={cn("pointer-events-none absolute -z-10 bg-[radial-gradient(closest-side,var(--aurora-from),color-mix(in_oklab,var(--aurora-to)_50%,transparent)_55%,transparent)] opacity-70 dark:opacity-50", className)} />;
+  return <div aria-hidden className={cn("pointer-events-none absolute -z-10 animate-drift bg-[radial-gradient(closest-side,var(--aurora-from),color-mix(in_oklab,var(--aurora-to)_50%,transparent)_55%,transparent)] opacity-70 dark:opacity-50", className)} />;
 }

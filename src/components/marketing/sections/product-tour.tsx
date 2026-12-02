@@ -28,7 +28,7 @@ export function ProductTour() {
     <section id="tour" aria-labelledby="tour-h" className="scroll-mt-24 border-t border-border px-3 py-14 sm:px-6 sm:py-20">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-band px-4 py-14 text-band-foreground sm:px-10">
         <GlowBlob className="-top-32 left-1/2 h-96 w-[44rem] -translate-x-1/2 opacity-40 dark:opacity-30" />
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="reveal mx-auto max-w-2xl text-center">
           <h2 id="tour-h" className="font-display text-[clamp(1.875rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.015em]">See it work, one view at a time.</h2>
           <p className="mt-4 text-lg text-band-muted">A task board that moves, role views that differ, and progress you can read in a second.</p>
         </div>
@@ -37,9 +37,9 @@ export function ProductTour() {
           aria-roledescription="carousel"
           aria-label="Product tour"
           onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}
-          className="relative mt-12"
+          className="reveal relative mt-12"
         >
-          <div className="grid items-center gap-5 lg:grid-cols-[0.55fr_1.7fr_0.55fr]">
+          <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[minmax(0,0.55fr)_minmax(0,1.7fr)_minmax(0,0.55fr)]">
             {slots.map((idx, pos) => {
               const s = SLIDES[idx];
               if (pos !== 1) {
@@ -52,15 +52,21 @@ export function ProductTour() {
                   </div>
                 );
               }
+              // The three live slides share one grid cell: the cell is as tall as the tallest, so switching slides never moves the page.
               return (
-                <div key={pos} role="group" aria-roledescription="slide" aria-label={`${idx + 1} of ${n}: ${s.title}`} className="min-h-[30rem] rounded-3xl border border-primary/40 bg-surface p-5 text-foreground shadow-[0_0_90px_-24px_var(--primary)] sm:p-7">
-                  <div key={s.id} className="animate-fade-in">
-                    <p className="flex items-center gap-2 text-sm font-semibold text-sidebar-active-foreground"><s.icon className="size-4" aria-hidden />{s.title}</p>
-                    <h3 className="mt-2 font-display text-2xl font-semibold">{s.heading}</h3>
-                    <p className="mt-2 max-w-xl text-sm text-muted-foreground">{s.body}</p>
-                    <div className="mt-6"><Visual id={s.id} active /></div>
-                    <p className="mt-4 text-xs text-muted-foreground">Sample workspace · illustrative data</p>
-                  </div>
+                <div key={pos} className="grid min-w-0 grid-cols-1">
+                  {SLIDES.map((sl, k) => {
+                    const on = k === i;
+                    return (
+                      <div key={sl.id} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}: ${sl.title}`} aria-hidden={!on} inert={!on} className={cn("col-start-1 row-start-1 rounded-3xl border border-primary/40 bg-surface p-5 text-foreground shadow-[0_0_90px_-24px_var(--primary)] transition-opacity duration-250 sm:p-7", on ? "opacity-100" : "invisible opacity-0")}>
+                        <p className="flex items-center gap-2 text-sm font-semibold text-sidebar-active-foreground"><sl.icon className="size-4" aria-hidden />{sl.title}</p>
+                        <h3 className="mt-2 font-display text-2xl font-semibold">{sl.heading}</h3>
+                        <p className="mt-2 max-w-xl text-sm text-muted-foreground">{sl.body}</p>
+                        <div className="mt-6"><Visual id={sl.id} active={on} /></div>
+                        <p className="mt-4 text-xs text-muted-foreground">Sample workspace · illustrative data</p>
+                      </div>
+                    );
+                  })}
                 </div>
               );
             })}

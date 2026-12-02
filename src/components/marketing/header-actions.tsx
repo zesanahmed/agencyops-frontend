@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { ThemeSwitch } from "@/components/shared/theme-switch";
 import { useAuth } from "@/features/auth/auth-provider";
 
 function AuthActions() {
@@ -19,11 +19,11 @@ function AuthActions() {
   );
 }
 
-/** Theme switcher plus auth actions. Signed-in visitors get a way back into the workspace; anonymous ones get sign-in/sign-up. */
+/** Light/dark switch plus auth actions. Signed-in visitors get a way back into the workspace; anonymous ones get sign-in/sign-up. */
 export function HeaderActions() {
   return (
     <>
-      <ThemeToggle />
+      <ThemeSwitch />
       <AuthActions />
     </>
   );

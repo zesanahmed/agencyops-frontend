@@ -49,9 +49,9 @@ export function StatusLegend({ className }: { className?: string }) {
   return (
     <ul className={cn("space-y-1.5 text-sm", className)}>
       {STATUS_DATA.map((d) => (
-        <li key={d.key} className="grid grid-cols-[14px_1fr_auto_3rem] items-center gap-2">
+        <li key={d.key} className="grid grid-cols-[14px_minmax(0,1fr)_auto_2.5rem] items-center gap-2">
           <span className={cn("size-3 rounded-[4px]", d.dot)} aria-hidden />
-          <span>{d.label}</span>
+          <span className="truncate">{d.label}</span>
           <span className="font-semibold tabular-nums">{d.value}</span>
           <span className="text-right text-muted-foreground tabular-nums">{Math.round((d.value / total) * 100)}%</span>
         </li>

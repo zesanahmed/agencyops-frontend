@@ -23,7 +23,7 @@ advanced components, data visualization, premium UX, strong typography. Light AN
 8. Server Components stay server; animation lives in small client islands. Heavy mockups are code-split / lazy-loaded.
 9. One phase per task. Do not start the next phase without being asked.
 10. **Color is signal, not decoration.** One accent (primary). Success/warning/danger appear only for status and trends. No rainbow charts.
-11. **Gradient is rare.** Allowed only on: the greeting banner at the top of each role dashboard, the landing hero glow, and the final CTA band. Never on sidebar, KPI cards, tables or buttons.
+11. **Gradient is rare.** In the app: only the greeting banner at the top of each role dashboard. Never on sidebar, KPI cards, tables or buttons. Landing page only (decided in P1.1): hero glow, final CTA panel, soft aurora glows behind showcase visuals, and gradient hairline borders on feature cards.
 12. **Never color alone.** Every status badge = color + icon + text. Every chart has value labels and gridlines; any status that depends on color also gets a pattern or label.
 
 ## 2. Palette — "Violet Aurora" v2 (contrast pre-checked; `npm run check:tokens` is the gate)
@@ -69,22 +69,20 @@ Green/amber/red are reserved for money and urgency signals (Paid, trends up, Ove
 ## 4. Motion system
 Durations 150 / 250 / 500 ms, one shared easing curve, 60 ms stagger. Scroll-reveal runs once.
 Primitives (built in P0): `Reveal`, `Stagger`, `CountUp`, `Marquee`, `SpotlightCard`, `ScrollProgress`, `PageTransition`.
-Dependencies installed: `motion`, `cmdk`, `@dnd-kit/core`, `@dnd-kit/sortable`, heading font package. Nothing else unless justified.
+Dependencies installed: `motion`, `cmdk`, `@dnd-kit/core`, `@dnd-kit/sortable`, heading font package, `simple-icons` (landing tech icons, added in P1.1 at the user's request). Nothing else unless justified.
+Scroll-in reveals are CSS-only (`.reveal`, `.reveal-stagger`, `.rise`, `.grow-y`, `.draw-view`, see globals.css); `motion` is kept for the counter, carousel, layout animation of the board and the progress bar.
 
-## 5. Landing page (12 sections)
-Product mockups reuse the new dashboard look (neutral sidebar, gradient greeting, labelled charts, icon badges). Hero may use the gradient glow.
-1. Hero — word-reveal headline, floating pill navbar (Product mega-menu), live product mockup (tilt/parallax), floating chips
-2. Tech marquee — Next.js, Prisma, Stripe, BullMQ… (no fake customer logos)
-3. Problem → Solution — eyebrow badge; scattered cards snap into one structure on scroll
-4. Bento feature grid — roles, projects, sprints, comments/mentions, notifications, activity; spotlight hover
-5. Task board demo — kanban mockup, cards move between columns on their own
-6. Role-based views — Owner / Manager / Team Member tabs, mockup cross-fade
-7. Client portal — progress ring count-up, milestone timeline, separate-boundary explanation
-8. Billing & payments — invoice card turns "Paid ✓", Stripe webhook-verified note
-9. Analytics — donut, bar, sparkline animate on scroll-in
-10. Security & multi-tenancy — tenant isolation diagram, sessions/tokens
-11. How it works — 4-step sticky timeline with growing progress line
-12. Pricing (Free/Pro) + FAQ accordion + dark CTA band + footer
+## 5. Landing page (9 sections, P1.1)
+Product mockups reuse the app dashboard look (neutral sidebar, gradient greeting, labelled charts, icon badges) with a quiet "Sample workspace" caption. All scroll-in motion is CSS-only (`animation-timeline: view()`): content is visible without JS and with reduced motion. Sections are separated by spacing and a 1px border (no tinted alternating bands). Pill eyebrows only where they add information.
+1. Hero — word-reveal headline with underline draw, floating pill navbar (Product mega-menu, mobile sheet), live dashboard mockup (tilt/parallax), two floating chips outside the mock's content
+2. Problem to structure — the five levels rise into place one after another as you scroll (no rotation)
+3. Feature grid — roles, projects and sprints, tasks, comments/mentions, notifications, activity; gradient-border cards with pointer glow
+4. Product tour — dark stage with a carousel (Deliver board / Roles / Track charts); centre card live, neighbours dimmed; keyboard, buttons and labelled dots
+5. Client portal + billing — one story: progress ring and milestones, "pays by card", invoice turns Paid (Stripe signed webhook note), separate-boundary strip
+6. Under the hood — tenant isolation diagram, four security points, the stack grouped Frontend / Backend / Infrastructure with brand icons (simple-icons), and counted engineering facts
+7. How it works — four steps in a row with a progress line
+8. Pricing teaser — Free / Pro, link to /pricing (the FAQ lives on /pricing only)
+9. Final CTA panel on the aurora gradient + footer
 
 ## 6. App (after login)
 ### Shell
@@ -109,7 +107,7 @@ Product mockups reuse the new dashboard look (neutral sidebar, gradient greeting
 |---|---|---|
 | P0 Foundation ✅ | tokens, fonts, deps, theme toggle, motion primitives, UI primitives, contrast script | (done; patch applied) |
 | P0.1 Design revision ✅ | tokens v2 (neutral dark, neutral sidebar tokens, `--chart-bar`, status mapping, softer dark gradient), swap heading font to Playfair Display (serif, lining figures), remove global h1–h3 tracking, extend `check-design-tokens` pairs, update tests | `check:tokens`, typecheck, lint, all tests, build green; user checks both themes on localhost (done in code; visual check pending) |
-| P1 Landing ✅ | 12 sections, navbar, footer; update marketing tests | all sections animate, reduced-motion OK, axe OK in both themes (done in code; visual check pending) |
+| P1 Landing ✅ | landing page (9 sections after the P1.1 pass), navbar, footer; update marketing tests | all sections animate, reduced-motion OK, axe OK in both themes (verified in headless Chromium and jsdom) |
 | P2 App shell | neutral sidebar (org switcher, icons, badges), top bar, ⌘K, breadcrumbs, page transition | all existing routes still work |
 | P3 Owner/Manager dashboard | gradient banner + action line, KPIs, labelled charts, timeline, invoices table | uses real API data |
 | P4 Projects/Tasks | kanban (dnd-kit), task sheet, pills | drag-drop persists via existing API |

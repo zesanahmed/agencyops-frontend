@@ -36,7 +36,7 @@ export function ClientBilling() {
       <SectionHeader center id="client-h" title="Clients see progress, not your internals." lead="Each client contact gets their own sign-in, separate from your team. They follow only the projects you grant them: progress, the tasks you choose to share, updates, messages, files, invoices. They are never added as internal members, and they never see your assignees, comments or internal discussion." />
 
       <div ref={ref} className="relative mt-14 grid items-stretch gap-5 lg:grid-cols-[1fr_auto_1fr]">
-        <GlowCard featured>
+        <GlowCard featured className="reveal">
           <div className="relative rounded-2xl bg-aurora px-5 py-4"><p className="text-xs text-muted-foreground">Acme Corp · Client portal</p><p className="font-display text-2xl font-bold">Website Redesign</p></div>
           <div className="mt-5 flex items-center gap-6">
             <Ring value={72} animated><p className="text-2xl font-semibold"><CountUp value={72} />%</p></Ring>
@@ -53,7 +53,7 @@ export function ClientBilling() {
           <span className="hidden h-full min-h-10 border-l border-dashed border-border-strong lg:block" />
         </div>
 
-        <GlowCard>
+        <GlowCard className="reveal">
           <h3 className="font-display text-xl font-semibold">Invoices that get paid.</h3>
           <p className="mt-1.5 text-sm text-muted-foreground">Draft an invoice, send it, and the client pays by card through Stripe. An invoice shows as paid only when the payment provider confirms it.</p>
           <div className="mt-5 rounded-2xl border border-border bg-surface-muted p-4" aria-hidden>
@@ -73,7 +73,7 @@ export function ClientBilling() {
         </GlowCard>
       </div>
 
-      <div className="mt-10 flex flex-col items-center gap-5">
+      <div className="reveal mt-10 flex flex-col items-center gap-5">
         <div aria-hidden className="grid w-full max-w-xl grid-cols-[1fr_auto_1fr] items-center gap-3 text-xs">
           <div className="rounded-xl border border-border bg-surface p-3"><UsersRound className="mb-1 size-4 text-sidebar-active-foreground" /><p className="font-semibold">Your team</p><p className="text-muted-foreground">Owner, manager, team member</p></div>
           <div className="flex flex-col items-center gap-1 text-muted-foreground"><span className="h-5 border-l border-dashed border-border-strong" /><Lock className="size-4" /><span className="h-5 border-l border-dashed border-border-strong" /></div>
