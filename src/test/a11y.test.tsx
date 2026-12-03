@@ -48,7 +48,9 @@ describe("accessibility smoke test (axe-core, WCAG 2 A/AA)", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it.each(cases)("%s has no detectable violations", async (name, ui) => {
+  // The home page renders ~9 sections and axe walks all of it: allow far more than vitest's 5 s default so a slower machine
+  // does not time out (a timed-out run keeps going and makes every later axe.run fail with "Axe is already running").
+  it.each(cases)("%s has no detectable violations", { timeout: 30_000 }, async (name, ui) => {
     const { container } = render(<QueryClientProvider client={qc()}>{ui}</QueryClientProvider>);
     // The home page lazy-loads its lower sections: wait for the last one so axe sees the whole page.
     if (name === "home page") {
@@ -58,7 +60,7 @@ describe("accessibility smoke test (axe-core, WCAG 2 A/AA)", () => {
     expect(await a11yViolations(container)).toEqual([]);
   });
 
-  it("the checker itself catches a real problem (an input with no label)", async () => {
+  it("the checker itself catches a real problem (an input with no label)", { timeout: 30_000 }, async () => {
     const { container } = render(<form><input type="text" /></form>);
     expect((await a11yViolations(container)).join("\n")).toMatch(/label/);
   });

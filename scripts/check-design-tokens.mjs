@@ -4,8 +4,10 @@
 //  2. No hard-coded hex colours in components (tokens live in globals.css only).
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: the latter breaks on Windows drive letters and on spaces in the path (%20).
+const root = fileURLToPath(new URL("..", import.meta.url));
 const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
 
 function block(selector) {
@@ -38,6 +40,7 @@ const pairs = [
   ["foreground", "aurora-from", 7], ["foreground", "aurora-to", 7],
   ["sidebar-foreground", "sidebar", 7], ["sidebar-muted", "sidebar", TEXT],
   ["sidebar-active-foreground", "sidebar-active", TEXT], ["sidebar-foreground", "sidebar-active", 7],
+  ["sidebar-muted", "surface-muted", TEXT], ["sidebar-foreground", "surface-muted", TEXT], ["muted-foreground", "surface-muted", TEXT],
   ["foreground", "primary-soft", 7], ["muted-foreground", "primary-soft", TEXT],
   ["chart-bar", "surface", GRAPHIC], ["chart-bar", "background", GRAPHIC], ["status-completed", "surface", 7],
   ["band-foreground", "band", 7], ["band-muted", "band", TEXT],

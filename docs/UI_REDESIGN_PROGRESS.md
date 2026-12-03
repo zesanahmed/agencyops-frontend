@@ -3,13 +3,13 @@
 Read `docs/UI_REDESIGN_PLAN.md` (v2) first. This file tracks status only. Update it at the end of every phase.
 
 ## Status
-Current phase: **P0 + P0.1 + P1 + P1.1 done (commits pending) — next: P2 App shell**
+Current phase: **P0 + P0.1 + P1 + P1.1 + P2 done (commits pending) — next: P3 Owner/Manager dashboard**
 
 - [x] P0 Foundation
 - [x] P0.1 Design revision (tokens v2, display font swap, tracking fix)
 - [x] P1 Landing page
 - [x] P1.1 Landing pass 2 (user review + independent review)
-- [ ] P2 App shell
+- [x] P2 App shell
 - [ ] P3 Owner/Manager dashboard
 - [ ] P4 Projects/Tasks
 - [ ] P5 Team Member + Client Portal
@@ -54,8 +54,14 @@ Current phase: **P0 + P0.1 + P1 + P1.1 done (commits pending) — next: P2 App s
 - Known issues / not met: Lighthouse Performance is 68 (mobile) and 54 (desktop) in the sandbox because of Total Blocking Time (3.4-4.6 s) from rendering tasks; `/about` scores 90 in the same environment, so the landing is heavier, but the sandbox uses software rendering and cannot be trusted for absolute numbers: re-measure on your machine (P6). Blur filters and scroll-driven animations were ruled out by experiment. The page is 8,582 px tall at 1440 (independent review asked for about 5,200). No 768/1024/1920 screenshots. Scroll reveals need `animation-timeline: view()` (Chromium, Safari 26+); other browsers show the final state without animation. Invoice statuses on the page use the real ones (Draft/Open/Paid).
 - Next phase: P2 App shell
 
-## Open items before P2
-- P1.2: the user's list of small landing-page changes (given in the next chat; do not start P2 until done).
+### P2 (app shell)
+- Last commit: (fill after you commit — suggested: `feat(ui): neutral collapsible sidebar, org card with plan, user card, ⌘K command palette and page transition`)
+- What was implemented: neutral theme-following sidebar on the `--sidebar*` tokens (org card at the top with initials, name and plan, grouped nav Workspace / People / Business / Account, active item = `sidebar-active` background + left accent bar, user card at the bottom with name + role and the account menu, collapse to an icons-only rail with tooltips, state persisted under `agencyops-sidebar`); one shared nav list (`nav-model.ts`) used by the sidebar and the palette, still hidden by permission (UX only); danger-soft count badge on "My work" = the caller's own overdue tasks; top bar = breadcrumbs, search pill, theme toggle, bell (account menu moved to the sidebar user card); ⌘K / Ctrl+K command palette (pages, projects, clients, theme; lists fetched only while open and only if the caller may read them); mobile nav now uses the `Sheet` (left) instead of the Dialog hack; `template.tsx` in `[organizationId]` mounts `PageTransition` so every page inside an organization eases in (CSS, opacity + 8px, reduced-motion respected by the global rule).
+- What was verified: `npm run check:tokens` (102/102; added sidebar-muted / sidebar-foreground / muted-foreground on surface-muted), `npm run typecheck`, `npm run lint`, `npx vitest run` (81 files / 693 tests, was 676 at the start of this phase), `next build` OK. New tests: nav grouping and active state, overdue badge, collapsed rail, collapse button, axe on the sidebar expanded and collapsed, `countOverdue`, command palette (lists, filter, navigate, theme, permission hiding, no fetch while closed, shortcut, trigger), page-transition template.
+- Known issues / decisions: NOT checked in a real browser (the app needs the backend and a signed-in session; please check both themes, the accent bar, the collapsed rail, the mobile sheet and ⌘K on localhost); the plan's "overdue badge on Tasks" has no Tasks page, so it sits on "My work" and counts only the caller's own overdue tasks (no org-wide task endpoint; it reuses the My work fan-out, up to 1 + 12 requests, shared cache with the My work page); the plan label in the org card needs `billing:read`, otherwise the role is shown; the palette cannot search tasks (no endpoint) and lists at most 100 projects / 100 clients; the rail width snaps instead of animating (plan rule 5); the desktop sidebar no longer shows the logo (matches the reference; the mobile header still does); `UserMenu` is still used on /organizations and /profile; `useBilling` is now called from the org switcher for owners.
+- Next phase: P3 Owner/Manager dashboard (not started)
+
+## Open items before P3
 - Landing performance: Lighthouse Performance 68 mobile / 54 desktop in the sandbox (TBT); re-measure on a real machine, then trim if needed. Page height 8,582 px at 1440. No screenshots at 768, 1024, 1920 yet.
 
 ## Tooling notes (for any new chat)

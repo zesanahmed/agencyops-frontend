@@ -5,7 +5,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 let role: "OWNER" | "MANAGER" | "TEAM_MEMBER" | undefined = "OWNER";
 let permissions: string[] | undefined;
 vi.mock("next/navigation", () => ({ usePathname: () => "/organizations/o1" }));
+let overdue = 0;
 vi.mock("./org-switcher", () => ({ OrgSwitcher: () => null }));
+vi.mock("./sidebar-user", () => ({ SidebarUser: () => null }));
+vi.mock("./use-overdue-count", () => ({ useMyOverdueCount: () => overdue }));
 vi.mock("@/lib/api/services", () => ({ notificationApi: { list: vi.fn().mockResolvedValue({ items: [], meta: { total: 0 } }) } }));
 vi.mock("@/features/organizations/hooks", () => ({
   qk: { notifications: () => ["n"] },
@@ -13,9 +16,12 @@ vi.mock("@/features/organizations/hooks", () => ({
   useOrgMembership: () => ({ role, permissions, membershipId: "m1", isLoading: false }),
 }));
 
+import { a11yViolations } from "@/test/axe";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarNav } from "./sidebar";
 
-const renderNav = () => render(<QueryClientProvider client={new QueryClient()}><SidebarNav organizationId="o1" /></QueryClientProvider>);
+const renderNav = (props: Partial<React.ComponentProps<typeof SidebarNav>> = {}) =>
+  render(<QueryClientProvider client={new QueryClient()}><TooltipProvider><SidebarNav organizationId="o1" {...props} /></TooltipProvider></QueryClientProvider>);
 const has = (name: string) => screen.queryByRole("link", { name }) !== null;
 
 describe("SidebarNav permission gating (UX only; the server enforces)", () => {
@@ -41,5 +47,47 @@ describe("SidebarNav permission gating (UX only; the server enforces)", () => {
     role = "TEAM_MEMBER"; permissions = ["project:read"];
     renderNav();
     expect(screen.queryByText("Business")).not.toBeInTheDocument();
+  });
+  it("marks the current page and groups the nav as Workspace / People / Business / Account", () => {
+    role = "OWNER"; permissions = undefined; overdue = 0;
+    renderNav();
+    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Projects" })).not.toHaveAttribute("aria-current");
+    for (const g of ["Workspace", "People", "Business", "Account"]) expect(screen.getByText(g)).toBeInTheDocument();
+  });
+  it("shows the caller's overdue count on My work, with a text alternative", () => {
+    role = "OWNER"; permissions = undefined; overdue = 3;
+    renderNav();
+    expect(screen.getByRole("link", { name: /My work.*3 overdue/ })).toBeInTheDocument();
+  });
+  it("shows no badge when nothing is overdue", () => {
+    role = "OWNER"; permissions = undefined; overdue = 0;
+    renderNav();
+    expect(screen.getByRole("link", { name: "My work" })).toBeInTheDocument();
+  });
+  it("collapsed: icons only, every link keeps its accessible name, no group headings", () => {
+    role = "OWNER"; permissions = undefined; overdue = 0;
+    renderNav({ collapsed: true, onToggleCollapsed: () => {} });
+    expect(screen.getByRole("link", { name: "Projects" })).toBeInTheDocument();
+    expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("the collapse button calls back, and is absent where no handler is given (mobile sheet)", async () => {
+    role = "OWNER"; permissions = undefined; overdue = 0;
+    const toggle = vi.fn();
+    const { unmount } = renderNav({ onToggleCollapsed: toggle });
+    screen.getByRole("button", { name: "Collapse sidebar" }).click();
+    expect(toggle).toHaveBeenCalledTimes(1);
+    unmount();
+    renderNav();
+    expect(screen.queryByRole("button", { name: /sidebar/i })).not.toBeInTheDocument();
+  });
+  it("has no axe violations expanded or collapsed (nav landmark, named links, badge text)", async () => {
+    role = "OWNER"; permissions = undefined; overdue = 2;
+    const a = renderNav({ onToggleCollapsed: () => {} });
+    expect(await a11yViolations(a.container)).toEqual([]);
+    a.unmount();
+    const b = renderNav({ collapsed: true, onToggleCollapsed: () => {} });
+    expect(await a11yViolations(b.container)).toEqual([]);
   });
 });

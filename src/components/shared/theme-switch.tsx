@@ -6,11 +6,6 @@ import { subscribeTheme, writeTheme } from "@/lib/theme/theme-store";
 
 const isDark = () => document.documentElement.classList.contains("dark");
 
-/**
- * Pill switch for light / dark. It starts on whatever the page resolved to (the saved choice, otherwise the
- * OS setting) and a click picks the other one explicitly. The knob and icons follow the `dark` class in CSS,
- * so there is no flash before hydration; only `aria-checked` waits for the client.
- */
 export function ThemeSwitch() {
   const dark = useSyncExternalStore(subscribeTheme, isDark, () => false);
   return (
