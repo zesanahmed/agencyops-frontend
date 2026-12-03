@@ -3,14 +3,14 @@
 Read `docs/UI_REDESIGN_PLAN.md` (v2) first. This file tracks status only. Update it at the end of every phase.
 
 ## Status
-Current phase: **P0 + P0.1 + P1 + P1.1 + P2 done (commits pending) — next: P3 Owner/Manager dashboard**
+Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 done (commits pending) — next: P4 Projects/Tasks**
 
 - [x] P0 Foundation
 - [x] P0.1 Design revision (tokens v2, display font swap, tracking fix)
 - [x] P1 Landing page
 - [x] P1.1 Landing pass 2 (user review + independent review)
 - [x] P2 App shell
-- [ ] P3 Owner/Manager dashboard
+- [x] P3 Owner/Manager dashboard
 - [ ] P4 Projects/Tasks
 - [ ] P5 Team Member + Client Portal
 - [ ] P6 Polish
@@ -61,7 +61,15 @@ Current phase: **P0 + P0.1 + P1 + P1.1 + P2 done (commits pending) — next: P3 
 - Known issues / decisions: NOT checked in a real browser (the app needs the backend and a signed-in session; please check both themes, the accent bar, the collapsed rail, the mobile sheet and ⌘K on localhost); the plan's "overdue badge on Tasks" has no Tasks page, so it sits on "My work" and counts only the caller's own overdue tasks (no org-wide task endpoint; it reuses the My work fan-out, up to 1 + 12 requests, shared cache with the My work page); the plan label in the org card needs `billing:read`, otherwise the role is shown; the palette cannot search tasks (no endpoint) and lists at most 100 projects / 100 clients; the rail width snaps instead of animating (plan rule 5); the desktop sidebar no longer shows the logo (matches the reference; the mobile header still does); `UserMenu` is still used on /organizations and /profile; `useBilling` is now called from the org switcher for owners.
 - Next phase: P3 Owner/Manager dashboard (not started)
 
-## Open items before P3
+### P3 (Owner/Manager dashboard)
+- Last commit: (fill after you commit — suggested: `feat(ui): owner/manager dashboard with gradient greeting, KPI cards, status donut, weekly activity, recent activity and invoices`)
+- What was implemented: `Overview` rebuilt (page h1 is now the greeting banner). Gradient greeting banner in Playfair with an action line ("N overdue tasks and M overdue invoices need you today" with links, or "You're all caught up") and the New project button; 4 neutral KPI cards (Active projects, Tasks completed, Overdue tasks, Paid this month with a 6-month sparkline and outstanding amount) with icon+text chips; project status donut (center total, legend with count and percent, PLANNING hatched); weekly activity bars (value label on every bar, 0/half/top gridlines, `--chart-bar` inactive, busiest day primary + bold); recent activity (icon tiles, bold actor, project, relative time); recent invoices table (mono number, client avatar, due, right-aligned tabular amount, status badge with icon, unpaid past due = "Overdue"); "Due soon" task list. Sections are gated by permission (invoice:read, client:read, activity:read) and make no request without it. `useNow` refreshes the clock every minute. Removed `BillingGlance`, `InvoiceSummaryChart`, `WorkDistributionChart` (replaced); `billing.test.tsx` became `invoice-summary.test.ts`.
+- Data (all existing endpoints, no backend change): projects list (status, createdAt, taskCounts) + the existing per-project task fan-out (overdue/due soon), invoices (latest 100), activity (latest 100), clients (latest 100, names only). New tests: 15 metric tests + 6 dashboard tests (links, caught-up line, legend/bars/table, permission gating with no requests, empty state, axe).
+- What was verified: `npm run check:tokens` (102/102, no new tokens), `npm run typecheck`, `npm run lint`, `npx vitest run` (83 files / 708 tests, was 81 / 693), `next build` OK; headless Chromium with the API mocked at 1440 and 390 in light and dark: no horizontal scroll, no page errors, `dark` class applied, table scrolls inside its card on mobile.
+- Known issues / decisions: checked against MOCKED API responses, not the real backend (please check on localhost with real data); no completion timestamp exists, so "Tasks completed" shows "% of all tasks" instead of "% vs last week"; "new today" on Overdue tasks = tasks whose due day was yesterday; weekly counts use the latest 100 activity events and say so when the page is full; overdue tasks come from the existing fan-out (up to 12 open projects, 100 tasks each) and keep the existing note; activity limit 100 is assumed valid (tasks/projects use it); the banner's overdue-tasks link goes to Projects (no org-wide task page); money figures are one currency (most common) with a note; SKIPPED: team workload (no per-member endpoint; deriving it from the truncated fan-out would mislead) and the old billing bar chart (replaced by the Paid KPI + invoices table). Playfair is used for the banner and KPI numbers (left-aligned); table/money columns stay Geist.
+- Next phase: P4 Projects/Tasks (not started)
+
+## Open items before P4
 - Landing performance: Lighthouse Performance 68 mobile / 54 desktop in the sandbox (TBT); re-measure on a real machine, then trim if needed. Page height 8,582 px at 1440. No screenshots at 768, 1024, 1920 yet.
 
 ## Tooling notes (for any new chat)
