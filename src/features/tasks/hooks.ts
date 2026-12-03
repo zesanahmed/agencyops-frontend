@@ -1,6 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { toErrorMessage } from "@/lib/api/errors";
+import type { TaskStatus } from "@/types/domain";
+import { movePage } from "./kanban-model";
 import { commentApi, taskApi, type TaskInput } from "@/lib/api/services";
 import { useAction } from "@/lib/use-action";
 
@@ -47,3 +51,26 @@ export const useUpdateComment = (o: string, p: string, t: string) =>
 
 export const useDeleteComment = (o: string, p: string, t: string) =>
   useAction({ fn: (id: string) => commentApi.remove(o, p, t, id), invalidate: [[...tasksKey(o, p), t, "comments"]], success: "Comment deleted" });
+
+/**
+ * Moves a task to another status column. The cached task pages are updated first so the card lands instantly; if the
+ * server refuses (permission, validation, network) the pages are restored and the reason is shown. Always refetched at the end.
+ */
+export function useMoveTask(o: string, p: string) {
+  const qc = useQueryClient();
+  const key = tasksKey(o, p);
+  return useMutation({
+    mutationFn: (v: { id: string; status: TaskStatus }) => taskApi.update(o, p, v.id, { status: v.status }),
+    onMutate: async (v) => {
+      await qc.cancelQueries({ queryKey: key });
+      const snapshot = qc.getQueriesData({ queryKey: key });
+      qc.setQueriesData({ queryKey: key }, (old) => movePage(old, v.id, v.status));
+      return { snapshot };
+    },
+    onError: (e, _v, ctx) => {
+      ctx?.snapshot.forEach(([k, data]) => qc.setQueryData(k, data));
+      toast.error(toErrorMessage(e));
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+  });
+}

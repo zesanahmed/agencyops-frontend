@@ -47,6 +47,21 @@ describe("ProjectList", () => {
     expect(screen.getByRole("link", { name: /Late site/ })).toHaveAttribute("href", "/organizations/o1/projects/a");
   });
 
+  it("shows completion from the task counts, and nothing for a project without tasks", () => {
+    result = page([
+      project({ id: "a", name: "Busy", taskCounts: { BACKLOG: 1, TODO: 1, IN_PROGRESS: 1, IN_REVIEW: 0, DONE: 1 }, memberCount: 3 }),
+      project({ id: "b", name: "Empty", taskCounts: { BACKLOG: 0, TODO: 0, IN_PROGRESS: 0, IN_REVIEW: 0, DONE: 0 } }),
+      project({ id: "c", name: "Unknown" }),
+    ]);
+    render(<ProjectList />);
+    const busy = screen.getByRole("link", { name: /Busy/ });
+    expect(within(busy).getByRole("progressbar", { name: "Busy completion" })).toHaveAttribute("aria-valuenow", "25");
+    expect(busy).toHaveTextContent("1 of 4 tasks done");
+    expect(busy).toHaveTextContent("3 members");
+    expect(screen.getByRole("link", { name: /Empty/ })).not.toHaveTextContent("tasks done");
+    expect(screen.getByRole("link", { name: /Unknown/ })).not.toHaveTextContent("tasks done");
+  });
+
   it("reads filter, search, sort and page from the URL and sends them to the API", () => {
     query = "status=ACTIVE&search=site&sort=dueDate%3Aasc&page=2";
     render(<ProjectList />);

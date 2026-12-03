@@ -4,14 +4,11 @@ import Link from "next/link";
 import { ListChecks, SearchX } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import { FilterSelect } from "@/components/shared/filter-select";
 import { Pagination } from "@/components/shared/pagination";
-import { SearchInput } from "@/components/shared/search-input";
-import { PriorityBadge, TASK_PRIORITIES, TASK_STATUSES, TaskStatusBadge, statusLabel } from "@/components/shared/status-badge";
+import { PriorityBadge, TaskStatusBadge } from "@/components/shared/status-badge";
 import { useMemberDirectory } from "@/features/members/use-member-directory";
 import { Can, useOrg } from "@/features/organizations/org-context";
 import { useSprints, useTasks } from "@/features/projects/hooks";
@@ -20,17 +17,11 @@ import { ScheduleBadge } from "@/features/projects/project-schedule-badge";
 import { useUrlState } from "@/hooks/use-url-state";
 import { formatCalendarDate } from "@/lib/format";
 import { CreateTaskDialog } from "./task-form-dialog";
+import { TaskBoard } from "./task-board";
+import { FILTER_PARAMS, SORTS, TaskToolbar } from "./task-toolbar";
 
-const SORTS = [
-  { value: "createdAt:desc", label: "Newest first" },
-  { value: "createdAt:asc", label: "Oldest first" },
-  { value: "dueDate:asc", label: "Due soonest" },
-  { value: "priority:desc", label: "Priority (highest first)" },
-] as const;
-const FILTER_PARAMS = ["status", "priority", "search", "sprint", "assignee"] as const;
-
-export function TaskList({ projectId }: { projectId: string }) {
-  const { organizationId, membershipId: me } = useOrg();
+export function TaskListView({ projectId }: { projectId: string }) {
+  const { organizationId } = useOrg();
   const directory = useMemberDirectory(organizationId);
   const sprints = useSprints(organizationId, projectId);
   const { get, set, page } = useUrlState();
@@ -45,18 +36,7 @@ export function TaskList({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
-        <SearchInput placeholder="Search tasks…" label="Search tasks" />
-        <FilterSelect param="status" label="Filter by status" allLabel="All statuses" options={TASK_STATUSES.map((s) => ({ value: s, label: statusLabel.task(s) }))} />
-        <FilterSelect param="priority" label="Filter by priority" allLabel="All priorities" options={TASK_PRIORITIES.map((s) => ({ value: s, label: statusLabel.priority(s) }))} />
-        <FilterSelect param="sprint" label="Filter by sprint" allLabel="All sprints" options={(sprints.data?.items ?? []).map((s) => ({ value: s.id, label: s.name }))} />
-        <FilterSelect param="assignee" label="Filter by assignee" allLabel="Everyone"
-          options={[...(me ? [{ value: me, label: "Assigned to me" }] : []), ...directory.list.filter((m) => m.id !== me).map((m) => ({ value: m.id, label: m.name }))]} />
-        <Select aria-label="Sort tasks" value={sort} onChange={(e) => set({ sort: e.target.value === SORTS[0].value ? "" : e.target.value })} className="w-auto min-w-40">
-          {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </Select>
-        <div className="lg:ml-auto"><Can permission="task:create"><CreateTaskDialog projectId={projectId} /></Can></div>
-      </div>
+      <TaskToolbar projectId={projectId} view="list" />
 
       {isLoading ? (
         <div className="space-y-2">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-14" />)}</div>
@@ -101,4 +81,10 @@ export function TaskList({ projectId }: { projectId: string }) {
       )}
     </div>
   );
+}
+
+/** The Tasks tab: the board by default, the paginated list with `?view=list`. */
+export function TaskList({ projectId }: { projectId: string }) {
+  const { get } = useUrlState();
+  return get("view") === "list" ? <TaskListView projectId={projectId} /> : <TaskBoard projectId={projectId} />;
 }

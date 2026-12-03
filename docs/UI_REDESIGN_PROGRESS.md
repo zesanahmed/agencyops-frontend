@@ -3,7 +3,7 @@
 Read `docs/UI_REDESIGN_PLAN.md` (v2) first. This file tracks status only. Update it at the end of every phase.
 
 ## Status
-Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 done (commits pending) — next: P4 Projects/Tasks**
+Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 + P4 done (commits pending) — next: P5 Team Member + Client Portal**
 
 - [x] P0 Foundation
 - [x] P0.1 Design revision (tokens v2, display font swap, tracking fix)
@@ -11,7 +11,7 @@ Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 done (commits pending) — next
 - [x] P1.1 Landing pass 2 (user review + independent review)
 - [x] P2 App shell
 - [x] P3 Owner/Manager dashboard
-- [ ] P4 Projects/Tasks
+- [x] P4 Projects/Tasks
 - [ ] P5 Team Member + Client Portal
 - [ ] P6 Polish
 
@@ -69,7 +69,15 @@ Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 done (commits pending) — next
 - Known issues / decisions: checked against MOCKED API responses, not the real backend (please check on localhost with real data); no completion timestamp exists, so "Tasks completed" shows "% of all tasks" instead of "% vs last week"; "new today" on Overdue tasks = tasks whose due day was yesterday; weekly counts use the latest 100 activity events and say so when the page is full; overdue tasks come from the existing fan-out (up to 12 open projects, 100 tasks each) and keep the existing note; activity limit 100 is assumed valid (tasks/projects use it); the banner's overdue-tasks link goes to Projects (no org-wide task page); money figures are one currency (most common) with a note; SKIPPED: team workload (no per-member endpoint; deriving it from the truncated fan-out would mislead) and the old billing bar chart (replaced by the Paid KPI + invoices table). Playfair is used for the banner and KPI numbers (left-aligned); table/money columns stay Geist.
 - Next phase: P4 Projects/Tasks (not started)
 
-## Open items before P4
+### P4 (Projects/Tasks)
+- Last commit: (fill after you commit — suggested: `feat(ui): drag-and-drop task board with optimistic moves, task slide-over panel and project progress cards`)
+- What was implemented: the project Tasks tab opens on a kanban board (`?view=list` keeps the paginated list; switch in the toolbar). Five status columns (status badge icon + text, count), cards with priority badge, overdue/due-soon badge, subtask progress, comment count, due date and assignee avatar; hover lifts the card (transform only). Drag and drop with `@dnd-kit/core` (mouse, touch with 200 ms press, keyboard from the card's grip handle: Space, arrows, Space) with screen-reader announcements; drop animation off under reduced motion. A move is optimistic (`useMoveTask`: cache updated first, restored plus an error toast if the API refuses, refetched at the end) and sends only `PATCH .../tasks/:id { status }` through the existing API. Read-only without `task:update` (no handles, drops ignored). Clicking a card opens a slide-over task panel (`?task=<id>`, shareable, Esc closes) with status/priority/assignee/sprint/dates/collaborators/client visibility (`TaskProperties`, extracted from the task page and shared by both), subtasks, attachments, comments and an "Open full page" link; the full task page still does edit/delete. Toolbar extracted to `task-toolbar.tsx` (board hides status filter and sort). Project cards: completion bar ("N of M tasks done") and member count from the list's `taskCounts`/`memberCount`, hover lift.
+- Data (existing endpoints, no backend change): `GET tasks` (one page, limit 100, sorted by priority desc, filters priority/search/sprint/assignee), `PATCH tasks/:id`, task detail and the existing subtask/attachment/comment endpoints inside the panel.
+- What was verified: `npm run check:tokens` (102/102, no new tokens), `npm run typecheck`, `npm run lint`, `npx vitest run` (87 files / 734 tests, was 83 / 708), `next build` OK. New tests: kanban model, optimistic move and rollback (hook), board (columns and counts, subtasks hidden, URL filters, card opens panel, drop handler incl. same column / no target / unknown target, read-only, handles, partial-page note, empty and filtered-empty states, error, view switch, axe), Tasks tab default/list, task sheet (closed, content, Esc, loading, error), project card progress. Real headless Chromium against a mock backend (`next start` + a small Node server that applies PATCHes): mouse drag moved a card instantly and the PATCH `{status:"IN_PROGRESS"}` reached the server; a refused move snapped back with the error toast; keyboard drag (Space + 9 x ArrowRight + Space) moved a card three columns; the panel opened with `?task=`, closed with Esc and removed the param; light and dark at 1440 and light at 390 (no page-level horizontal scroll, the board scrolls inside its own container); no page errors.
+- Known issues / decisions: checked against a MOCK backend, not the real API (please try a drag on localhost with real data, including a project that has a completed sprint); the backend has no task order field, so only the status change persists: cards inside a column are always ordered by priority (no manual reordering, `@dnd-kit/sortable` stays unused); the board loads one page of 100 tasks and says so when a project has more; board cards are not filtered by status (columns are statuses); dropping on the right-most column while the board is scrolled can trigger dnd-kit edge auto-scroll; below 1024 px the board scrolls horizontally; the panel's property block is a single column and fairly tall on desktop; "hover cards" were implemented as hover-lift cards (no popover preview); the task list rows still link to the full page (only board cards open the panel); the list view and `Progress` primitive keep their existing `transition-[width]`; sprint burndown not built (no API data).
+- Next phase: P5 Team Member + Client Portal (not started)
+
+## Open items before P5
 - Landing performance: Lighthouse Performance 68 mobile / 54 desktop in the sandbox (TBT); re-measure on a real machine, then trim if needed. Page height 8,582 px at 1440. No screenshots at 768, 1024, 1920 yet.
 
 ## Tooling notes (for any new chat)

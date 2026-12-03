@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { FolderKanban, SearchX } from "lucide-react";
+import { FolderKanban, SearchX, Users } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { FilterSelect } from "@/components/shared/filter-select";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/shared/search-input";
 import { PROJECT_STATUSES, ProjectStatusBadge, statusLabel } from "@/components/shared/status-badge";
+import { Progress } from "@/components/ui/progress";
 import { Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Can, useOrg } from "@/features/organizations/org-context";
@@ -16,6 +17,7 @@ import { formatCalendarDate, formatDate } from "@/lib/format";
 import { CreateProjectDialog } from "./project-form-dialog";
 import { ProjectScheduleBadge } from "./project-schedule-badge";
 import { useProjects } from "./hooks";
+import type { Project } from "@/types/domain";
 
 const SORTS = [
   { value: "createdAt:desc", label: "Newest first" },
@@ -62,12 +64,13 @@ export function ProjectList() {
           <ul className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${isFetching ? "opacity-70 transition-opacity" : ""}`}>
             {data.items.map((p) => (
               <li key={p.id}>
-                <Link href={`/organizations/${organizationId}/projects/${p.id}`} className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-border-strong">
+                <Link href={`/organizations/${organizationId}/projects/${p.id}`} className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-4 transition-transform hover:-translate-y-0.5 hover:border-border-strong hover:shadow-(--shadow-pop)">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="font-medium leading-snug">{p.name}</h3>
                     <ProjectStatusBadge status={p.status} />
                   </div>
                   <p className="line-clamp-2 flex-1 text-sm text-muted-foreground">{p.description || "No description yet."}</p>
+                  <ProjectProgress project={p} />
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
                     <span>{p.startDate || p.dueDate ? `${formatCalendarDate(p.startDate)} → ${formatCalendarDate(p.dueDate)}` : `Created ${formatDate(p.createdAt)}`}</span>
                     <ProjectScheduleBadge project={p} />
@@ -79,6 +82,23 @@ export function ProjectList() {
           <Pagination meta={data.meta} />
         </>
       )}
+    </div>
+  );
+}
+
+/** Completion from the list's task counts. Hidden when the API sent no counts or the project has no tasks yet. */
+function ProjectProgress({ project: p }: { project: Project }) {
+  const counts = p.taskCounts;
+  const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
+  if (!counts || total === 0) return null;
+  const pct = Math.round((counts.DONE / total) * 100);
+  return (
+    <div className="space-y-1.5">
+      <Progress value={pct} label={`${p.name} completion`} />
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span><span className="tabular-nums">{counts.DONE}</span> of <span className="tabular-nums">{total}</span> tasks done</span>
+        {p.memberCount ? <span className="inline-flex items-center gap-1"><Users className="size-3.5" aria-hidden /><span className="tabular-nums">{p.memberCount}</span><span className="sr-only"> members</span></span> : null}
+      </div>
     </div>
   );
 }

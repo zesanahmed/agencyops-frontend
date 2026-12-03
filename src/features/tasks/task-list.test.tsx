@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { TaskList } from "./task-list";
+import { TaskListView as TaskList } from "./task-list";
 import { can } from "@/lib/rbac";
 import type { Role, Sprint, Task } from "@/types/domain";
 
