@@ -3,7 +3,7 @@
 Read `docs/UI_REDESIGN_PLAN.md` (v2) first. This file tracks status only. Update it at the end of every phase.
 
 ## Status
-Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 + P4 done (commits pending) — next: P5 Team Member + Client Portal**
+Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 + P4 + P5 done (P5 commit pending) — next: P6 Polish**
 
 - [x] P0 Foundation
 - [x] P0.1 Design revision (tokens v2, display font swap, tracking fix)
@@ -12,7 +12,7 @@ Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 + P4 done (commits pending) —
 - [x] P2 App shell
 - [x] P3 Owner/Manager dashboard
 - [x] P4 Projects/Tasks
-- [ ] P5 Team Member + Client Portal
+- [x] P5 Team Member + Client Portal
 - [ ] P6 Polish
 
 ## Decisions log
@@ -77,7 +77,15 @@ Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 + P4 done (commits pending) —
 - Known issues / decisions: checked against a MOCK backend, not the real API (please try a drag on localhost with real data, including a project that has a completed sprint); the backend has no task order field, so only the status change persists: cards inside a column are always ordered by priority (no manual reordering, `@dnd-kit/sortable` stays unused); the board loads one page of 100 tasks and says so when a project has more; board cards are not filtered by status (columns are statuses); dropping on the right-most column while the board is scrolled can trigger dnd-kit edge auto-scroll; below 1024 px the board scrolls horizontally; the panel's property block is a single column and fairly tall on desktop; "hover cards" were implemented as hover-lift cards (no popover preview); the task list rows still link to the full page (only board cards open the panel); the list view and `Progress` primitive keep their existing `transition-[width]`; sprint burndown not built (no API data).
 - Next phase: P5 Team Member + Client Portal (not started)
 
-## Open items before P5
+### P5 (Team Member + Client Portal)
+- Last commit: (fill after you commit — suggested: `feat(ui): My Work with focus list and personal board, client portal overview with progress ring, invoice status and project timeline`)
+- What was implemented: shared `HeroBanner` (the compact gradient banner; `soft` = the portal's calmer version: aurora at 60% + hairline border) and `ProgressRing` (SVG draw-in, Geist tabular figures, `role="progressbar"`). **My Work** rebuilt: the greeting banner is the page h1 with an action line ("You have N overdue tasks and M due today" with links to `#focus`, "Nothing is due today..." or "You're all caught up"), 4 KPI cards (Open, Overdue, Due in 7 days, Completed), "Today's focus" (overdue first, then due today), "Due soon" (1-7 days), and "My board" (Backlog / To do / In progress / In review, cross-project, each card shows its project). A card opens its project's task panel (`projects/:id?tab=tasks&task=:id`, the P4 panel). **Portal home** (`/client`) now mounts `PortalDashboard` (it existed but was never mounted; `/client` used to show the projects list): soft banner with an invoice action line ("N invoices are awaiting payment · amount · M overdue"), overall progress ring + 3 stats, invoice status card (Awaiting payment / Paid with count and amount; rows only when count > 0), and the first 4 projects. **Portal project Overview**: progress ring + per-status badges + dates, and a Timeline (project start, latest 3 agency updates, due date; ordered by date, due date last; icon + text + sr-only done/upcoming). `TaskCardBody` got two optional props (`eyebrow`, `hideAssignee`); nothing else in P4 changed.
+- Data (existing endpoints, no backend change): My Work reuses `useOrgWork` (projects + per-project tasks filtered by the caller's membership); portal uses `GET /portal/projects`, `/portal/invoices` (limit 50), `/portal/projects/:id/updates` (limit 3).
+- What was verified: `npm run check:tokens` (102/102, no new tokens), `npm run typecheck`, `npm run lint`, `npx vitest run` (91 files / 761 tests, was 87 / 734), `next build` OK. New tests: My Work metrics (11), My Work view (8, incl. axe), portal timeline (4), portal dashboard + ring + project timeline (7, incl. axe). Changed tests: portal dashboard heading (greeting now depends on the hour) and "4 of 10 tasks are done" (no trailing period). Real headless Chromium against a MOCK backend (production build, mock API on :5000 and the session hint cookies): `/organizations/o1/my-work` as a Team Member and `/client` + `/client/projects/p1` as a client contact, light and dark at 1440 and 390: no page-level horizontal scroll, no page errors, `dark` class applied; screenshots reviewed.
+- Known issues / decisions: checked against a MOCK backend, not the real API (please check on localhost with real data and both themes); **no milestone entity exists in the portal API**, so the "milestone timeline" is built only from real dates and updates (start, latest 3 updates, due date) and is titled "Timeline"; the My Work board is READ-ONLY (a move is saved per project via `useMoveTask`, so cross-project drag was left out; a card opens the project's task panel where status can be changed; `@dnd-kit/sortable` still unused); the board and lists use the latest 100 tasks per project from the existing fan-out (up to 12 open projects) and show the existing note when truncated; the portal invoice card uses the latest 50 invoices and says so when there are more; amounts are only summed when all invoices share one currency; the soft banner blends the aurora ends with the page background (the two end colours are checked by `check:tokens`, the blend is not); `PortalDashboard` is now the portal home, `/client/projects` still shows the full project list; the staff "My work" nav item and its overdue badge are unchanged; the top bar notifications call returned 404 in the mock (not part of this phase).
+- Next phase: P6 Polish (not started)
+
+## Open items before P6
 - Landing performance: Lighthouse Performance 68 mobile / 54 desktop in the sandbox (TBT); re-measure on a real machine, then trim if needed. Page height 8,582 px at 1440. No screenshots at 768, 1024, 1920 yet.
 
 ## Tooling notes (for any new chat)

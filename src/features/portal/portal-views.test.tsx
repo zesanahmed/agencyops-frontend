@@ -31,7 +31,7 @@ describe("PortalDashboard", () => {
   it("greets the contact and summarises their shared projects", async () => {
     api.list.mockResolvedValue([proj(), proj({ id: "p2", name: "Mobile App", status: "PLANNING", progress: { totalTasks: 2, completedTasks: 0, percentComplete: 0, byStatus: { TODO: 2 } } })]);
     wrap(<PortalDashboard />);
-    expect(screen.getByRole("heading", { name: "Hello, Dana" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Good (morning|afternoon|evening), Dana$/ })).toBeInTheDocument();
     expect(await screen.findByText("Website Redesign")).toBeInTheDocument();
     const summary = screen.getByText("active project").closest("div")!;
     expect(within(summary.parentElement as HTMLElement).getByText("1")).toBeInTheDocument(); // only ACTIVE counts
@@ -68,7 +68,7 @@ describe("PortalProjectDetail", () => {
     wrap(<PortalProjectDetail projectId="p1" />);
     expect(await screen.findByRole("heading", { name: "Website Redesign" })).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Project progress" })).toHaveAttribute("aria-valuenow", "40");
-    expect(screen.getByText("4 of 10 tasks are done.")).toBeInTheDocument();
+    expect(screen.getByText("4 of 10 tasks are done")).toBeInTheDocument();
     expect(screen.queryByText("Not set")).not.toBeInTheDocument(); // both dates are set
   });
   it("says 'Not set' for a missing date", async () => {

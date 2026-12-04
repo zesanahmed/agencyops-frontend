@@ -17,7 +17,9 @@ import { usePortalProject, usePortalTasks, usePortalUpdates } from "./hooks";
 import { PortalFiles } from "./portal-files";
 import { PortalMessages } from "./portal-messages";
 import { PortalRequests } from "./portal-requests";
-import { ProgressBar } from "./progress-bar";
+import { ProgressRing } from "@/components/shared/progress-ring";
+import { useNow } from "@/features/dashboard/use-now";
+import { PortalTimeline } from "./portal-timeline";
 
 const TABS = ["overview", "tasks", "updates", "messages", "files", "requests"] as const;
 type Tab = (typeof TABS)[number];
@@ -55,24 +57,28 @@ export function PortalProjectDetail({ projectId }: { projectId: string }) {
 
 function Overview({ projectId }: { projectId: string }) {
   const p = usePortalProject(projectId).data;
+  const now = useNow();
   if (!p) return null;
   const { progress } = p;
   return (
-    <div className="space-y-6">
-      <section aria-labelledby="prog-h" className="space-y-3 rounded-lg border border-border bg-surface p-5">
-        <h2 id="prog-h" className="text-sm font-semibold">Progress</h2>
-        <ProgressBar percent={progress.percentComplete} label="Project progress" />
-        <p className="text-sm text-muted-foreground">{progress.completedTasks} of {progress.totalTasks} tasks are done.</p>
-        {progress.totalTasks > 0 ? (
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {TASK_STATUSES.filter((s) => (progress.byStatus[s] ?? 0) > 0).map((s) => <li key={s} className="flex items-center gap-1.5"><TaskStatusBadge status={s} /><span className="tabular-nums text-muted-foreground">{progress.byStatus[s]}</span></li>)}
-          </ul>
-        ) : null}
+    <div className="grid gap-4 lg:grid-cols-2">
+      <section aria-labelledby="prog-h" className="rounded-xl border border-border bg-surface p-5 shadow-(--shadow-card)">
+        <h2 id="prog-h" className="font-sans text-base font-semibold">Progress</h2>
+        <p className="text-xs text-muted-foreground">{progress.completedTasks} of {progress.totalTasks} tasks are done</p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <ProgressRing percent={progress.percentComplete} label="Project progress" caption="complete" />
+          {progress.totalTasks > 0 ? (
+            <ul className="space-y-2 text-sm">
+              {TASK_STATUSES.filter((s) => (progress.byStatus[s] ?? 0) > 0).map((s) => <li key={s} className="flex items-center gap-2"><TaskStatusBadge status={s} /><span className="tabular-nums text-muted-foreground">{progress.byStatus[s]}</span></li>)}
+            </ul>
+          ) : <p className="text-sm text-muted-foreground">No tasks have been shared yet.</p>}
+        </div>
+        <dl className="mt-5 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">
+          <div><dt className="text-muted-foreground">Start</dt><dd className="font-medium">{p.startDate ? formatCalendarDate(p.startDate) : "Not set"}</dd></div>
+          <div><dt className="text-muted-foreground">Due</dt><dd className="font-medium">{p.dueDate ? formatCalendarDate(p.dueDate) : "Not set"}</dd></div>
+        </dl>
       </section>
-      <dl className="grid gap-4 rounded-lg border border-border bg-surface p-5 text-sm sm:grid-cols-2">
-        <div><dt className="text-muted-foreground">Start</dt><dd className="font-medium">{p.startDate ? formatCalendarDate(p.startDate) : "Not set"}</dd></div>
-        <div><dt className="text-muted-foreground">Due</dt><dd className="font-medium">{p.dueDate ? formatCalendarDate(p.dueDate) : "Not set"}</dd></div>
-      </dl>
+      <PortalTimeline project={p} now={now} />
     </div>
   );
 }

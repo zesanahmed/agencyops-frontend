@@ -1,20 +1,12 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shared/page-header";
-import { PortalProjectsView } from "@/features/portal/portal-projects-view";
+import { PortalDashboard } from "@/features/portal/portal-dashboard";
 
 export const metadata: Metadata = {
   title: "Overview · Client portal",
   robots: { index: false },
 };
 
+/** The greeting banner inside PortalDashboard is the page's h1. */
 export default function PortalHomePage() {
-  return (
-    <>
-      <PageHeader
-        title="Projects"
-        description="The projects your agency has shared with you."
-      />
-      <PortalProjectsView />
-    </>
-  );
+  return <PortalDashboard />;
 }
