@@ -4,11 +4,14 @@ import { SESSION_HINT_SCRIPT } from "@/lib/auth/session-flag";
 import { HeaderActions } from "./header-actions";
 
 let status: "unknown" | "authenticated" | "anonymous" | "unavailable" = "unknown";
-vi.mock("@/features/auth/auth-provider", () => ({ useAuth: () => ({ status }) }));
+let pathname = "/";
+vi.mock("@/features/auth/auth-provider", () => ({ useAuth: () => ({ status, user: { name: "Zesan Ahmed", email: "z@example.com" }, logout: vi.fn(), logoutAll: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 const root = document.documentElement;
 beforeEach(() => {
   status = "unknown";
+  pathname = "/";
   root.removeAttribute("data-session");
   document.cookie = "ao_session=; Max-Age=0; Path=/";
 });
@@ -32,11 +35,26 @@ describe("navbar auth buttons", () => {
     expect(container.querySelector("[data-auth-pending]")).toBeNull();
   });
 
-  it.each(["authenticated", "unavailable"] as const)("keeps only Open workspace when the status is %s", (s) => {
+  it.each(["authenticated", "unavailable"] as const)("keeps only Open workspace and the account menu when the status is %s", (s) => {
     status = s;
     render(<HeaderActions />);
     expect(screen.getByRole("link", { name: "Open workspace" })).toHaveAttribute("href", "/organizations");
+    expect(screen.getByRole("button", { name: "Account menu" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Get started" })).not.toBeInTheDocument();
+  });
+
+  it("on /organizations the shortcut to itself is dropped but the account menu stays", () => {
+    status = "authenticated";
+    pathname = "/organizations";
+    render(<HeaderActions />);
+    expect(screen.queryByRole("link", { name: "Open workspace" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Account menu" })).toBeInTheDocument();
+  });
+
+  it("while the session is unknown there is no account menu yet, only a same-size placeholder", () => {
+    status = "unknown";
+    render(<HeaderActions />);
+    expect(screen.queryByRole("button", { name: "Account menu" })).not.toBeInTheDocument();
   });
 });
 

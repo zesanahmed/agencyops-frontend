@@ -3,7 +3,10 @@ import { HeaderActions } from "./header-actions";
 import { MainNav } from "./main-nav";
 import { MobileNav } from "./mobile-nav";
 
-/** Floating pill navbar: equal 12px padding on both ends, solid enough that content underneath is not legible. */
+/**
+ * Floating pill navbar, shared by the public site and the signed-in account pages (/organizations, /profile).
+ * The logo always goes to the landing page. Equal 12px padding on both ends, solid enough that content underneath is not legible.
+ */
 export function SiteHeader() {
   return (
     <header className="sticky top-3 z-40 px-3 sm:px-4">

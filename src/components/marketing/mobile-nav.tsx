@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/auth-provider";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 
 const LINKS = [
@@ -16,6 +17,8 @@ const LINKS = [
 /** Navigation sheet for small screens. */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const { status } = useAuth();
+  const signedIn = status === "authenticated" || status === "unavailable"; // the sheet only renders once opened, so the status is known by then
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger aria-label="Open menu" className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground md:hidden">
@@ -29,8 +32,14 @@ export function MobileNav() {
           ))}
         </nav>
         <div className="mt-6 grid gap-2">
-          <Button asChild className="rounded-full" size="lg"><Link href="/register">Get started</Link></Button>
-          <Button asChild className="rounded-full" size="lg" variant="secondary"><Link href="/login">Sign in</Link></Button>
+          {signedIn ? (
+            <SheetClose asChild><Button asChild className="rounded-full" size="lg"><Link href="/organizations">Open workspace</Link></Button></SheetClose>
+          ) : (
+            <>
+              <Button asChild className="rounded-full" size="lg"><Link href="/register">Get started</Link></Button>
+              <Button asChild className="rounded-full" size="lg" variant="secondary"><Link href="/login">Sign in</Link></Button>
+            </>
+          )}
         </div>
       </SheetContent>
     </Sheet>

@@ -72,6 +72,24 @@ describe("SidebarNav permission gating (UX only; the server enforces)", () => {
     expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-pressed", "true");
   });
+  it("always offers a way out of the workspace: All organizations and the Home page", () => {
+    role = "OWNER"; permissions = undefined; overdue = 0;
+    renderNav();
+    expect(screen.getByRole("link", { name: "All organizations" })).toHaveAttribute("href", "/organizations");
+    expect(screen.getByRole("link", { name: "Home page" })).toHaveAttribute("href", "/");
+  });
+  it("the logo row (desktop sidebar only) links to the landing page, expanded and collapsed", () => {
+    role = "OWNER"; permissions = undefined; overdue = 0;
+    const a = renderNav({ showBrand: true });
+    expect(screen.getByRole("link", { name: "AgencyOps home" })).toHaveAttribute("href", "/");
+    a.unmount();
+    const b = renderNav({ showBrand: true, collapsed: true, onToggleCollapsed: () => {} });
+    expect(screen.getByRole("link", { name: "AgencyOps home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "All organizations" })).toBeInTheDocument();
+    b.unmount();
+    renderNav(); // mobile sheet: it has its own header row, so no second logo here
+    expect(screen.queryByRole("link", { name: "AgencyOps home" })).not.toBeInTheDocument();
+  });
   it("the collapse button calls back, and is absent where no handler is given (mobile sheet)", async () => {
     role = "OWNER"; permissions = undefined; overdue = 0;
     const toggle = vi.fn();
@@ -84,10 +102,10 @@ describe("SidebarNav permission gating (UX only; the server enforces)", () => {
   });
   it("has no axe violations expanded or collapsed (nav landmark, named links, badge text)", async () => {
     role = "OWNER"; permissions = undefined; overdue = 2;
-    const a = renderNav({ onToggleCollapsed: () => {} });
+    const a = renderNav({ onToggleCollapsed: () => {}, showBrand: true });
     expect(await a11yViolations(a.container)).toEqual([]);
     a.unmount();
-    const b = renderNav({ collapsed: true, onToggleCollapsed: () => {} });
+    const b = renderNav({ collapsed: true, onToggleCollapsed: () => {}, showBrand: true });
     expect(await a11yViolations(b.container)).toEqual([]);
   });
 });
