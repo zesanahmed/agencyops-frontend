@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { stubMatchMedia } from "@/test/dom-stubs";
 import { applyTheme, readTheme, resolveTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY, writeTheme } from "./theme-store";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 const root = document.documentElement;
 
@@ -53,16 +50,5 @@ describe("theme store", () => {
     stubMatchMedia((q) => q.includes("prefers-color-scheme: dark"));
     applyTheme("system");
     expect(root.classList.contains("dark")).toBe(true);
-  });
-});
-
-describe("ThemeToggle", () => {
-  it("switches theme from the menu", async () => {
-    const user = userEvent.setup();
-    render(<ThemeToggle />);
-    await user.click(screen.getByRole("button", { name: /change theme/i }));
-    await user.click(await screen.findByRole("menuitem", { name: /dark/i }));
-    expect(root.classList.contains("dark")).toBe(true);
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
   });
 });

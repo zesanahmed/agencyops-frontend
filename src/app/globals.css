@@ -363,3 +363,8 @@
     padding-right: 0;
   }
 }
+
+/* Navbar auth buttons while the session is still unknown (before hydration / restore): the <html data-session> hint picks one variant at first paint. */
+[data-auth-pending] .auth-member { display: none; }
+html[data-session] [data-auth-pending] .auth-anon { display: none; }
+html[data-session] [data-auth-pending] .auth-member { display: contents; }

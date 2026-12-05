@@ -6,6 +6,13 @@
  */
 export const SESSION_FLAG = "ao_session";
 
+/**
+ * Runs in <head> before first paint: copies the hint cookie onto <html data-session> so CSS can pick the right navbar
+ * buttons (Open workspace vs Sign in / Get started) without waiting for JavaScript. A hint only: the real session
+ * check still happens through the refresh cookie and the backend.
+ */
+export const SESSION_HINT_SCRIPT = `(function(){try{if(document.cookie.split("; ").indexOf("${SESSION_FLAG}=1")>-1)document.documentElement.setAttribute("data-session","")}catch(e){}})()`;
+
 export function setSessionFlag(): void {
   if (typeof document === "undefined") return;
   document.cookie = `${SESSION_FLAG}=1; Path=/; Max-Age=${60 * 60 * 24 * 7}; SameSite=Strict${location.protocol === "https:" ? "; Secure" : ""}`;

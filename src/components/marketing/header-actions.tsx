@@ -7,15 +7,25 @@ import { useAuth } from "@/features/auth/auth-provider";
 
 function AuthActions() {
   const { status } = useAuth();
-  if (status === "unknown") return <div className="h-8 w-44" aria-hidden />; // reserve space: no layout shift
   // "unavailable" means a session probably exists but the server was unreachable: still offer the way back in.
-  if (status === "authenticated" || status === "unavailable")
-    return <Button asChild size="sm" className="rounded-full px-4"><Link href="/organizations">Open workspace</Link></Button>;
+  const signedIn = status === "authenticated" || status === "unavailable";
+  const pending = status === "unknown";
+  // While the session is unknown (always the case in the server HTML) both variants are rendered and CSS picks one from the
+  // hint cookie, so the buttons are visible at first paint and nothing shifts. Once known, only the matching variant remains.
   return (
-    <>
-      <Button asChild variant="ghost" size="sm" className="hidden rounded-full px-4 sm:inline-flex"><Link href="/login">Sign in</Link></Button>
-      <Button asChild size="sm" className="rounded-full px-4"><Link href="/register">Get started</Link></Button>
-    </>
+    <div className="contents" data-auth-pending={pending ? "" : undefined}>
+      {!signedIn && (
+        <div className="auth-anon contents">
+          <Button asChild variant="ghost" size="sm" className="hidden rounded-full px-4 sm:inline-flex"><Link href="/login">Sign in</Link></Button>
+          <Button asChild size="sm" className="rounded-full px-4"><Link href="/register">Get started</Link></Button>
+        </div>
+      )}
+      {(signedIn || pending) && (
+        <div className="auth-member contents">
+          <Button asChild size="sm" className="rounded-full px-4"><Link href="/organizations">Open workspace</Link></Button>
+        </div>
+      )}
+    </div>
   );
 }
 

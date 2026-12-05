@@ -5,7 +5,7 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader } from "@/components/ui/sheet";
 import { Logo } from "@/components/shared/logo";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { ThemeSwitch } from "@/components/shared/theme-switch";
 import { VerifyEmailBanner } from "@/features/auth/verify-email-banner";
 import { OrgProvider } from "@/features/organizations/org-context";
 import { useSidebarStore } from "@/stores/sidebar-store";
@@ -38,7 +38,7 @@ export function OrgShell({ organizationId, children }: { organizationId: string;
               <Logo href="/organizations" />
             </div>
             <div className="hidden min-w-0 flex-1 lg:block"><Breadcrumbs organizationId={organizationId} /></div>
-            <div className="ml-auto flex items-center gap-1"><SearchTrigger onOpen={() => setPaletteOpen(true)} /><ThemeToggle /><NotificationBell organizationId={organizationId} /></div>
+            <div className="ml-auto flex items-center gap-1"><SearchTrigger onOpen={() => setPaletteOpen(true)} /><ThemeSwitch /><NotificationBell organizationId={organizationId} /></div>
           </header>
           <VerifyEmailBanner />
           <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6"><OrgGuard organizationId={organizationId}>{children}</OrgGuard></main>
