@@ -29,19 +29,32 @@ They use the accounts created by the backend's `npm run seed` (organization *Bri
 
 The seed has to have been run against the backend you point at (see `DEPLOYMENT.md`). These are public demo accounts.
 
+## Screenshots
+
+Public landing page in light and dark (1440 px). The product mockups on it use sample data and say so.
+
+| Light | Dark |
+|---|---|
+| ![Landing page, light](docs/screenshots/landing-light.png) | ![Landing page, dark](docs/screenshots/landing-dark.png) |
+| ![Product tour, light](docs/screenshots/tour-light.png) | ![Product tour, dark](docs/screenshots/tour-dark.png) |
+
+Screenshots of the signed-in app need the backend running with seed data: sign in with a demo button and capture the
+organization overview, the project task board and the client portal.
+
 ## What's in it
 
 **Internal workspace** (`/organizations/[id]/…`)
-- Overview with charts (work by status, billing at a glance), activity feed, notifications inbox with per-type preferences
-- Projects (URL-synced search, filter, sort, pagination), project workspace with Overview / Tasks / Sprints / Teams / People / **Client** tabs
-- Sprints (start, complete with "move unfinished tasks" choice), tasks with subtasks, collaborators, comments with @mentions, **attachments**
+- Overview (Owner/Manager): greeting banner with what needs attention today, KPI cards, project status donut, weekly activity bars, recent activity and recent invoices; **My work** for team members (today's focus, due soon, own board)
+- Activity feed, notifications inbox with per-type preferences, ⌘K command palette, collapsible sidebar with organization switcher
+- Projects (URL-synced search, filter, sort, pagination; progress per project), project workspace with Overview / Tasks / Sprints / Teams / People / **Client** tabs
+- Sprints (start, complete with "move unfinished tasks" choice), a **drag-and-drop task board** (optimistic moves, keyboard accessible) with a task slide-over panel, tasks with subtasks, collaborators, comments with @mentions, **attachments**
 - Teams and members, invitations by link, role changes
 - **Clients**: companies, portal contacts (invite, resend, disable), per-project access grants
 - **Invoices**: three-step wizard, send, void, PDF, payment attempts; **client requests** inbox
 - **Plan & billing**: Stripe Checkout / customer portal (owner only)
 - Account: change password, sessions, delete account, e-mail verification, optional Google/GitHub sign-in
 
-**Client portal** (`/client/…`, its own session and cookie): overview, shared projects with progress, tasks the agency chose to share,
+**Client portal** (`/client/…`, its own session and cookie): overview (progress ring, invoice status, project timeline), shared projects with progress, tasks the agency chose to share,
 updates, messages, files (upload with progress), requests, invoices with **Pay**.
 
 **Public site**: home, product, pricing, about, contact. SEO metadata, Open Graph, sitemap and robots included.
@@ -72,7 +85,9 @@ fourth role but a separate security boundary.
 - **Money:** integer cents end to end; amounts parsed from decimal strings without floating point. A payment is shown as paid
   only when the **server** confirms it (the Stripe webhook), never because a browser reached a success URL.
 - **Accessibility:** semantic landmarks, labelled controls, focus-visible styles, no colour-only status; an automated axe-core
-  suite covers the public pages and sign-in forms.
+  suite covers the public pages and sign-in forms, and `npm run check:tokens` gates colour contrast in both themes.
+- **Design system:** semantic colour tokens (light + dark, `src/app/globals.css`), Geist + Playfair Display, scroll reveals in CSS
+  only (`transform`/`opacity`, respects `prefers-reduced-motion`). Colour is a signal: status always has an icon and text.
 
 ```
 src/
@@ -101,6 +116,7 @@ npm run dev                     # http://localhost:3000
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run typecheck` | `next typegen` + `tsc --noEmit` (also validates App Router route types) |
 | `npm run lint` | ESLint |
+| `npm run check:tokens` | WCAG contrast of every design-token pair in light and dark, and a scan for hard-coded colours in components |
 | `npm test` | Vitest + Testing Library (unit, component, contract and route-structure tests) |
 | `npm run probe:api` | prints live response shapes from the backend to spot contract drift |
 
@@ -119,7 +135,7 @@ npm run dev                     # http://localhost:3000
 
 ## Quality gates
 
-`npm run typecheck && npm run lint && npm test && npm run build` must all pass. The tests pin the API contract (types, mappers,
+`npm run typecheck && npm run lint && npm run check:tokens && npm test && npm run build` must all pass. The tests pin the API contract (types, mappers,
 RBAC matrix), the route structure (every page's folder provides the params it reads), the auth/session behaviour (token
 isolation between staff and portal, single-flight refresh), payment confirmation states (including timeouts), file upload
 (progress, cancel, 401 retry), and accessibility of the public pages.

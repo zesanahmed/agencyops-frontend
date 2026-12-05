@@ -6,7 +6,7 @@ Record at 1080p, browser at ~1440 px wide, with the seeded demo data. Open `/log
 |---|---|---|
 | 0:00 | Home page → scroll → Product → Pricing | Public pages, real content, SEO metadata, responsive nav. Pricing = Free vs Pro, honest about test mode |
 | 0:45 | `/login` | **One-click role login**: three Demo login buttons, plus the portal's. Sign in as **Owner** |
-| 1:00 | Organization overview | Overview with **charts** (work by status; billing at a glance), stat cards, skeleton on reload |
+| 1:00 | Organization overview | Overview: greeting banner with today's action line, KPI cards, **status donut and weekly activity bars**, recent invoices, skeleton on reload |
 | 1:30 | Sidebar tour; open **Projects** → search "web", filter Active, sort, page 2 | **URL state**: point at the address bar changing; copy the URL, open in new tab |
 | 2:15 | Open *Website Redesign* → Tasks tab → open a task | Rich task page: assignee, collaborators, subtasks, comments with @mention, **attachment upload** (attach a PNG: preview + progress) |
 | 3:15 | Sprints tab → complete the active sprint | Complete dialog asks where unfinished tasks go |

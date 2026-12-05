@@ -3,7 +3,7 @@
 Read `docs/UI_REDESIGN_PLAN.md` (v2) first. This file tracks status only. Update it at the end of every phase.
 
 ## Status
-Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 + P4 + P5 done (P5 commit pending) — next: P6 Polish**
+Current phase: **P0 to P6 done (P6 commit pending) — the redesign plan is complete except the open items below**
 
 - [x] P0 Foundation
 - [x] P0.1 Design revision (tokens v2, display font swap, tracking fix)
@@ -13,7 +13,7 @@ Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 + P4 + P5 done (P5 commit pendi
 - [x] P3 Owner/Manager dashboard
 - [x] P4 Projects/Tasks
 - [x] P5 Team Member + Client Portal
-- [ ] P6 Polish
+- [x] P6 Polish (QA sweep, README, docs; Lighthouse targets NOT confirmed, see P6 notes)
 
 ## Decisions log
 - Palette: Violet Aurora, light + dark both required. v2 (Plan §2) makes dark mode near-neutral and uses a deeper indigo primary.
@@ -85,8 +85,18 @@ Current phase: **P0 + P0.1 + P1 + P1.1 + P2 + P3 + P4 + P5 done (P5 commit pendi
 - Known issues / decisions: checked against a MOCK backend, not the real API (please check on localhost with real data and both themes); **no milestone entity exists in the portal API**, so the "milestone timeline" is built only from real dates and updates (start, latest 3 updates, due date) and is titled "Timeline"; the My Work board is READ-ONLY (a move is saved per project via `useMoveTask`, so cross-project drag was left out; a card opens the project's task panel where status can be changed; `@dnd-kit/sortable` still unused); the board and lists use the latest 100 tasks per project from the existing fan-out (up to 12 open projects) and show the existing note when truncated; the portal invoice card uses the latest 50 invoices and says so when there are more; amounts are only summed when all invoices share one currency; the soft banner blends the aurora ends with the page background (the two end colours are checked by `check:tokens`, the blend is not); `PortalDashboard` is now the portal home, `/client/projects` still shows the full project list; the staff "My work" nav item and its overdue badge are unchanged; the top bar notifications call returned 404 in the mock (not part of this phase).
 - Next phase: P6 Polish (not started)
 
-## Open items before P6
-- Landing performance: Lighthouse Performance 68 mobile / 54 desktop in the sandbox (TBT); re-measure on a real machine, then trim if needed. Page height 8,582 px at 1440. No screenshots at 768, 1024, 1920 yet.
+### P6 (Polish)
+- Last commit: (fill after you commit — suggested: `docs: add README screenshots, update feature list and quality gates after the UI redesign`)
+- What was done: (1) full QA sweep in real headless Chromium against the production build: 9 public pages (`/`, `/services`, `/pricing`, `/about`, `/contact`, `/login`, `/register`, `/forgot-password`, `/client/login`) x light/dark x 390/768/1024/1440/1920 px = 90 combinations: no horizontal scroll, no page or console errors, correct `dark` class, and **real axe-core (wcag2a, wcag2aa, wcag21aa, best-practice) with 0 violations at 390 and 1440 px, in both themes** (this includes colour contrast, which the jsdom axe tests cannot check); (2) viewed the new 768 / 1024 / 1920 screenshots of the landing in light and dark: layout holds, no clipping; (3) README: screenshots section (4 images in `docs/screenshots/`), feature list matches the redesigned app (dashboard, My work, task board, command palette, portal home), `check:tokens` documented in scripts and quality gates, design-system note; DEMO.md overview line updated.
+- Lighthouse (landing `/`, production build, sandbox with software rendering, 4x CPU throttle): mobile Performance 65-68, desktop 64-65; Accessibility, Best Practices and SEO 100; CLS 0; FCP/LCP 1.1 s mobile and 0.3 s desktop. The Performance score is dominated by Total Blocking Time (3.6-5.9 s mobile, 1.5-1.9 s desktop). **The targets (desktop >= 90, mobile >= 80) are NOT confirmed.** Calibration: `/about` and `/pricing` (almost no content) score only 72 on mobile in this same sandbox (TBT about 1.9 s), so this environment cannot reach 80 even for trivial pages; the earlier note that `/about` scored 90 did not reproduce today. Absolute numbers must be re-measured on the user's machine (Chrome DevTools > Lighthouse on `next start`, or PageSpeed Insights on the deployed URL).
+- What was tried and reverted (no measurable gain, so nothing was shipped): removing the navbar `backdrop-blur` (no change); replacing `ScrollProgress` with a CSS scroll timeline and `CountUp` with an observer + rAF version (no change, and Firefox has no scroll timelines); `LazyMotion` with async features in the board and billing sections (the `motion` chunk still ships as an async script because the sections are server-rendered, total landing JS went from 1.03 MB to 1.05 MB). Findings: idle main-thread work after load is about 27 ms per 4 s (no runaway animations); hiding sections one at a time showed no trend; the largest long tasks have no JS children in the trace (rendering/hydration in software mode); `motion` evaluation is only about 83 ms of the throttled mobile run. If real-device numbers are still low, the next lever is hydration cost: convert client-only wrappers on the landing to server components, or hydrate the tour and billing sections on visibility.
+- What was verified: baseline on this exact source tree at the start of the phase: `npm run check:tokens` (102/102), `npm run typecheck`, `npm run lint`, `npx vitest run` (91 files / 761 tests), `next build` OK. After the experiments were reverted the only changes are README.md, DEMO.md and docs/ (no source files), so those results still apply; the tests were not re-run after the README edit.
+- Known issues / not done: no animated GIF (no screen recorder in the sandbox; the README has static screenshots); no screenshots of the signed-in app (needs the backend with seed data: capture overview, task board, My work and the portal with the demo buttons); axe was run on public pages only (app pages need a session and the backend; the jsdom axe tests still cover them without contrast); landing page height 8,611 px at 1440 (13,213 at 390), the independent review asked for about 5,200; the top-bar notifications call returned 404 against the mock backend in P5 (not checked against the real API); every app-page check so far used a MOCK backend.
+- Next: nothing planned in the redesign plan. Suggested follow-ups: re-measure Lighthouse on a real machine, capture app screenshots for the README, and a real-data check of the dashboard, board and portal.
+
+## Open items after P6
+- Landing performance: Lighthouse targets (desktop >= 90, mobile >= 80) are unconfirmed; sandbox scores 65-68 mobile / 64-65 desktop and only 72 on trivial pages. Re-measure on a real machine, then trim if needed (see P6 notes). Page height 8,611 px at 1440.
+- App screenshots and GIF for the README (need the backend running).
 
 ## Tooling notes (for any new chat)
 - The sandbox can `git clone` from GitHub and use the npm registry. Chrome is not installed, but a real headless browser works: `npm i @sparticuz/chromium puppeteer-core` in a scratch folder (e.g. /tmp/shot), launch with `executablePath: await chromium.executablePath()` and `headless: "shell"`. Lighthouse works the same way (`npm i lighthouse`, launch the browser with `--remote-debugging-port=NNNN`, pass `port` to Lighthouse). Sandbox rendering is software-only, so absolute performance numbers are pessimistic.
