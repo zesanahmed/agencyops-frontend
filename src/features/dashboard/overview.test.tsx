@@ -78,6 +78,24 @@ describe("Overview dashboard", () => {
     expect(within(screen.getByRole("row", { name: /INV-0043/ })).getByText("Paid")).toBeInTheDocument();
   });
 
+  it("stacks Project status above Weekly activity in one column, with Recent activity as the separate right-hand column", async () => {
+    wrap();
+    await screen.findByText("Weekly activity");
+    const card = (name: string) => screen.getByRole("region", { name }) as HTMLElement;
+    const left = card("Project status").parentElement as HTMLElement;
+    expect(card("Weekly activity").parentElement).toBe(left);
+    expect(left.firstElementChild).toBe(card("Project status")); // status first, weekly below it
+    expect(left.contains(card("Recent activity"))).toBe(false);
+    expect(card("Recent activity").parentElement).toBe(left.parentElement); // same grid, next column
+  });
+
+  it("each status gets a row with its share bar, count and percent", async () => {
+    wrap();
+    const active = (await screen.findByText("Active", { selector: "span" })).closest("li") as HTMLElement;
+    expect(within(active).getByText("1")).toBeInTheDocument();
+    expect(within(active).getByText("100%")).toBeInTheDocument();
+  });
+
   it("leaves out money and invoice widgets, and makes no invoice or client request, without invoice access", async () => {
     perms = new Set(["activity:read"]);
     wrap();

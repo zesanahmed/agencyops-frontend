@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 let role: "OWNER" | "MANAGER" | "TEAM_MEMBER" | undefined = "OWNER";
@@ -67,16 +67,20 @@ describe("SidebarNav permission gating (UX only; the server enforces)", () => {
   });
   it("collapsed: icons only, every link keeps its accessible name, no group headings", () => {
     role = "OWNER"; permissions = undefined; overdue = 0;
-    renderNav({ collapsed: true, onToggleCollapsed: () => {} });
+    renderNav({ collapsed: true, onToggleCollapsed: () => {}, showBrand: true });
     expect(screen.getByRole("link", { name: "Projects" })).toBeInTheDocument();
     expect(screen.queryByText("Workspace")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-pressed", "true");
   });
-  it("always offers a way out of the workspace: All organizations and the Home page", () => {
+  it("Home page is the first link of the scrolling list, and All organizations is not a sidebar link", () => {
     role = "OWNER"; permissions = undefined; overdue = 0;
     renderNav();
-    expect(screen.getByRole("link", { name: "All organizations" })).toHaveAttribute("href", "/organizations");
-    expect(screen.getByRole("link", { name: "Home page" })).toHaveAttribute("href", "/");
+    const links = within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("link");
+    expect(links[0]).toHaveAccessibleName("Home page");
+    expect(links[0]).toHaveAttribute("href", "/");
+    expect(links[0]).not.toHaveAttribute("aria-current");
+    expect(links[1]).toHaveAccessibleName("Overview");
+    expect(screen.queryByRole("link", { name: "All organizations" })).not.toBeInTheDocument();
   });
   it("the logo row (desktop sidebar only) links to the landing page, expanded and collapsed", () => {
     role = "OWNER"; permissions = undefined; overdue = 0;
@@ -85,17 +89,26 @@ describe("SidebarNav permission gating (UX only; the server enforces)", () => {
     a.unmount();
     const b = renderNav({ showBrand: true, collapsed: true, onToggleCollapsed: () => {} });
     expect(screen.getByRole("link", { name: "AgencyOps home" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "All organizations" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Home page" })).toBeInTheDocument(); // icon-only rail keeps the name
     b.unmount();
     renderNav(); // mobile sheet: it has its own header row, so no second logo here
     expect(screen.queryByRole("link", { name: "AgencyOps home" })).not.toBeInTheDocument();
   });
-  it("the collapse button calls back, and is absent where no handler is given (mobile sheet)", async () => {
+  it("the collapse button sits in the logo row next to the logo and calls back", () => {
     role = "OWNER"; permissions = undefined; overdue = 0;
     const toggle = vi.fn();
-    const { unmount } = renderNav({ onToggleCollapsed: toggle });
-    screen.getByRole("button", { name: "Collapse sidebar" }).click();
+    renderNav({ onToggleCollapsed: toggle, showBrand: true });
+    const row = screen.getByRole("link", { name: "AgencyOps home" }).parentElement as HTMLElement;
+    const button = within(row).getByRole("button", { name: "Collapse sidebar" });
+    button.click();
     expect(toggle).toHaveBeenCalledTimes(1);
+    // nothing else on the sidebar toggles it any more
+    expect(screen.getAllByRole("button", { name: /sidebar/i })).toHaveLength(1);
+  });
+  it("collapsed: the same button expands, and the mobile sheet (no handler) has no toggle", () => {
+    role = "OWNER"; permissions = undefined; overdue = 0;
+    const { unmount } = renderNav({ collapsed: true, onToggleCollapsed: () => {}, showBrand: true });
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-pressed", "true");
     unmount();
     renderNav();
     expect(screen.queryByRole("button", { name: /sidebar/i })).not.toBeInTheDocument();

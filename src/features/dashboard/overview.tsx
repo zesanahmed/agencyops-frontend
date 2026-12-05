@@ -15,6 +15,7 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { Can, useOrg } from "@/features/organizations/org-context";
 import { CreateProjectDialog } from "@/features/projects/project-form-dialog";
 import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { DashCard } from "./dash-card";
 import {
   becameOverdueToday,
@@ -131,6 +132,8 @@ export function Overview() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 5);
   const activity = activityQ.data?.items ?? [];
+  // The right-hand column exists while activity loads and once it has loaded; with no permission or an error the left column takes the full width.
+  const sideActivity = activityQ.allowed && !activityQ.isError;
 
   const kpis = [
     <KpiCard
@@ -234,35 +237,27 @@ export function Overview() {
         {kpis}
       </Stagger>
 
-      <Reveal className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <ProjectStatusCard breakdown={breakdown} />
-        {activityQ.allowed ? (
+      {/* Left: Project status above Weekly activity, each full width of the column. Right: Recent activity, unchanged. */}
+      <Reveal className={cn("grid gap-4", sideActivity && "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)]")}>
+        <div className="grid content-start gap-4">
+          <ProjectStatusCard breakdown={breakdown} />
+          {activityQ.allowed ? (
+            activityQ.isLoading ? (
+              <Skeleton className="h-72 rounded-xl" />
+            ) : activityQ.isError ? (
+              <DashCard id="weekly-h" title="Weekly activity">
+                <ErrorState error={activityQ.error} onRetry={() => activityQ.refetch()} title="Couldn't load activity" />
+              </DashCard>
+            ) : (
+              <WeeklyActivityCard week={weeklyActivity(activity, now, ACTIVITY_LIMIT)} />
+            )
+          ) : null}
+        </div>
+        {sideActivity ? (
           activityQ.isLoading ? (
-            <Skeleton className="h-72 rounded-xl" />
-          ) : activityQ.isError ? (
-            <DashCard
-              id="weekly-h"
-              title="Weekly activity"
-              className="lg:col-span-2 xl:col-span-2"
-            >
-              <ErrorState
-                error={activityQ.error}
-                onRetry={() => activityQ.refetch()}
-                title="Couldn't load activity"
-              />
-            </DashCard>
+            <Skeleton className="h-72 rounded-xl lg:h-full" />
           ) : (
-            <>
-              <WeeklyActivityCard
-                week={weeklyActivity(activity, now, ACTIVITY_LIMIT)}
-              />
-              <RecentActivityCard
-                organizationId={o}
-                items={activity.slice(0, 5)}
-                projectNames={projectNames}
-                now={now}
-              />
-            </>
+            <RecentActivityCard organizationId={o} items={activity.slice(0, 5)} projectNames={projectNames} now={now} />
           )
         ) : null}
       </Reveal>

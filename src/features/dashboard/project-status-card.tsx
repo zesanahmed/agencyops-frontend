@@ -13,7 +13,12 @@ const DOT: Record<ProjectStatus, string> = {
   PLANNING: "border border-status-on-hold bg-[repeating-linear-gradient(45deg,var(--status-on-hold)_0_2px,var(--surface)_2px_4px)]",
 };
 
-/** Status donut: total in the middle, every status in the legend with count and percent. PLANNING is hatched, so color is never the only cue. */
+const BAR: Record<ProjectStatus, string> = {
+  ACTIVE: "bg-status-active", COMPLETED: "bg-status-completed", ON_HOLD: "bg-status-on-hold", CANCELLED: "bg-status-cancelled",
+  PLANNING: "bg-[repeating-linear-gradient(45deg,var(--status-on-hold)_0_2px,var(--surface)_2px_4px)]",
+};
+
+/** Status donut: total in the middle, every status as a row with its share bar, count and percent. PLANNING is hatched, so color is never the only cue. */
 export function ProjectStatusCard({ breakdown, truncatedNote }: { breakdown: ReturnType<typeof statusBreakdown>; truncatedNote?: string }) {
   const hatch = useId();
   const { total, items } = breakdown;
@@ -22,8 +27,8 @@ export function ProjectStatusCard({ breakdown, truncatedNote }: { breakdown: Ret
   const summary = items.map((i) => `${statusLabel.project(i.status)} ${i.count}`).join(", ");
   return (
     <DashCard id="status-h" title="Project status" subtitle="All projects by stage">
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
-        <div role="img" aria-label={`${total} ${total === 1 ? "project" : "projects"}. ${summary}`} className="relative size-40 shrink-0">
+      <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
+        <div role="img" aria-label={`${total} ${total === 1 ? "project" : "projects"}. ${summary}`} className="relative size-44 shrink-0">
           <svg viewBox="0 0 100 100" className="-rotate-90" aria-hidden>
             <defs>
               <pattern id={hatch} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -42,12 +47,17 @@ export function ProjectStatusCard({ breakdown, truncatedNote }: { breakdown: Ret
             <div><p className="font-display text-3xl font-semibold leading-none lining-nums">{total}</p><p className="mt-1 text-xs text-muted-foreground">{total === 1 ? "project" : "projects"}</p></div>
           </div>
         </div>
-        <ul className="min-w-44 flex-1 space-y-2 text-sm">
+        <ul className="w-full min-w-0 flex-1 space-y-3 text-sm">
           {items.map((i) => (
-            <li key={i.status} className="grid grid-cols-[14px_minmax(0,1fr)_auto_3rem] items-center gap-2">
-              <span className={cn("size-3 rounded-[4px]", DOT[i.status])} aria-hidden />
-              <span className="truncate">{statusLabel.project(i.status)}</span>
-              <span className="font-semibold tabular-nums">{i.count}</span>
+            <li key={i.status} className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)_2rem_3rem] items-center gap-3">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className={cn("size-3 shrink-0 rounded-[4px]", DOT[i.status])} aria-hidden />
+                <span className="truncate">{statusLabel.project(i.status)}</span>
+              </span>
+              <span className="h-2 overflow-hidden rounded-full bg-surface-muted" aria-hidden>
+                <span className={cn("block h-full rounded-full", BAR[i.status])} style={{ width: `${i.pct}%` }} />
+              </span>
+              <span className="text-right font-semibold tabular-nums">{i.count}</span>
               <span className="text-right tabular-nums text-muted-foreground">{i.pct}%</span>
             </li>
           ))}
